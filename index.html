@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TheGrid RTX 5090 — From Ollama to TRON | Administrated by Brett Yandell</title>
-  <meta name="description" content="Interactive RTX 5090 benchmark timeline administrated by Brett Yandell — comparing Ollama, llama.cpp, Strata, vLLM, SGLang, Ignis, and TRON (Basalt v0.7.2) against Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, and Grok 4.7." />
+  <title>TheGrid RTX 5090 — From Ollama to Basalt v0.7.2 | Administrated by Brett Yandell</title>
+  <meta name="description" content="Interactive RTX 5090 benchmark timeline administrated by Brett Yandell — comparing Ollama, llama.cpp, Strata, vLLM, SGLang, Ignis, and Basalt v0.7.2 against Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, and Grok 4.7." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://brettyandell.github.io/ai-homelab/" />
-  <meta property="og:title" content="TheGrid RTX 5090 — From Ollama to TRON | Administrated by Brett Yandell" />
-  <meta property="og:description" content="Watch a local RTX 5090 running Qwen4-35B-A3B (618–1,354 tok/s, 37K prefill) race Cloud Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, and Grok 4.7 as TRON Light Cycles." />
+  <meta property="og:title" content="TheGrid RTX 5090 — From Ollama to Basalt v0.7.2 | Administrated by Brett Yandell" />
+  <meta property="og:description" content="Watch a local RTX 5090 running Qwen4-35B-A3B on Basalt (618–1,354 tok/s, 37K prefill) race Cloud Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, and Grok 4.7 as TRON Light Cycles." />
   <meta property="og:image" content="https://brettyandell.github.io/ai-homelab/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -319,7 +319,7 @@
           </div>
           <div class="space-y-1">
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">
-              From Ollama to <span class="text-cyan-400">TRON</span> (Basalt v0.7.2)
+              From Ollama to <span class="text-cyan-400">Basalt</span> v0.7.2
             </h1>
             <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--muted-foreground)]">
               <span class="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400" style="box-shadow:0 0 8px #22d3ee"></span>
@@ -472,7 +472,7 @@
     <section id="sec-effort" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 class="text-lg font-semibold flex items-center gap-2"><span>🧠</span> TRON Effort Levels (Thinking Depth)</h2>
+          <h2 class="text-lg font-semibold flex items-center gap-2"><span>🧠</span> Basalt Effort Levels (Thinking Depth)</h2>
           <p class="text-xs text-[var(--muted-foreground)]">Measured live on TheGrid: same coding prompt (LRU cache with TTL + tests), 16K token cap, every run finished cleanly. Tap a level for details.</p>
         </div>
         <div id="effortTabs" role="tablist" aria-label="Effort level" class="grid grid-cols-5 sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5 w-full sm:w-auto"></div>
@@ -488,7 +488,7 @@
     <section id="sec-parallel" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4">
       <div>
         <h2 class="text-lg font-semibold flex items-center gap-2"><span>🏁</span> 4-Slot Parallel Proof (Measured Today)</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">The same 4 engineering tasks fanned out across Basalt's 4 GPU slots through the TRON harness (LPT scheduling + prefix pre-warm). Aggregate decode throughput on a single RTX 5090, $0 cloud cost.</p>
+        <p class="text-xs text-[var(--muted-foreground)]">The same 4 engineering tasks fanned out across Basalt's 4 GPU slots (LPT scheduling + prefix pre-warm). Aggregate decode throughput on a single RTX 5090, $0 cloud cost.</p>
       </div>
       <div class="space-y-3">
         <div class="space-y-1">
@@ -502,19 +502,19 @@
         </div>
         <div class="space-y-1">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-cyan-400">TRON batch_map &middot; JSON structured</span>
+            <span class="font-bold text-cyan-400">Basalt 4-slot &middot; JSON structured</span>
             <span class="num text-[var(--muted-foreground)]">1,034 tok/s &middot; 21,506 tok / 20.8 s</span>
           </div>
-          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="TRON batch map with JSON structured output: 1034 tokens per second aggregate">
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Basalt 4-slot parallel with JSON structured output: 1034 tokens per second aggregate">
             <div class="h-full rounded-full" style="width:74%; background:#22d3ee"></div>
           </div>
         </div>
         <div class="space-y-1">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-emerald-400">TRON batch_map &middot; free-form</span>
+            <span class="font-bold text-emerald-400">Basalt 4-slot &middot; free-form</span>
             <span class="num text-[var(--muted-foreground)]">1,202 tok/s &middot; 57,626 tok / 47.9 s</span>
           </div>
-          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="TRON batch map free-form output: 1202 tokens per second aggregate">
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Basalt 4-slot parallel free-form output: 1202 tokens per second aggregate">
             <div class="h-full rounded-full" style="width:86%; background:#34d399"></div>
           </div>
         </div>
@@ -533,12 +533,12 @@
       </p>
     </section>
 
-    <!-- ==================== 3. CLOUD FRONTIER VS. LOCAL TRON PANEL ==================== -->
+    <!-- ==================== 3. CLOUD FRONTIER VS. LOCAL BASALT PANEL ==================== -->
     <section id="sec-cloud" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4 sm:space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-semibold flex items-center gap-2">
-            <span>☁️</span> Cloud Frontier (Claude, GPT-6 Luna &amp; Grok) vs. Local TRON
+            <span>☁️</span> Cloud Frontier (Claude, GPT-6 Luna &amp; Grok) vs. Local Basalt
           </h2>
           <p class="text-xs text-[var(--muted-foreground)]">
             Every cloud speed verified from independent 2026 benchmarks (Artificial Analysis, ProviderBench, OpenRouter, Anthropic Fast Mode).
@@ -554,10 +554,10 @@
       <!-- Hybrid Architecture Bar -->
       <div class="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
         <div class="space-y-1">
-          <div class="font-bold text-cyan-400 text-sm">TheGrid Hybrid Harness Formula</div>
+          <div class="font-bold text-cyan-400 text-sm">TheGrid Hybrid Workflow</div>
           <p class="text-[var(--muted-foreground)] leading-relaxed">
             <b class="text-[var(--foreground)]">Frontier Architect (Claude Fable / Opus):</b> specs, hard root-cause debugging, final diff sign-off &rarr;
-            <b class="text-[var(--foreground)]">Local TRON (4-Slot Swarm &amp; MCP):</b> repo mapping, JSON extraction, parallel implementation, test loops, uncensored red-teaming at 3&times;&ndash;14&times; cloud speed.
+            <b class="text-[var(--foreground)]">Local Basalt (4-Slot Swarm &amp; MCP):</b> repo mapping, JSON extraction, parallel implementation, test loops, uncensored red-teaming at 3&times;&ndash;14&times; cloud speed.
           </p>
         </div>
         <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-3 shrink-0 num">
@@ -653,12 +653,12 @@
       </div>
 
       <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-        <b>Verified Sources (Dec 2026):</b> Live TheGrid logs (Strata <code>0.1.70</code>, Ignis <code>v0.11.3</code>, TRON / Basalt <code>v0.7.2</code> @ <code>2800 / 32002 MHz</code>, 49&deg;C); Claude Fable 5.2 (<code>65&ndash;74 tok/s</code> std, <code>1.37s</code> median TTFT via ProviderBench; <code>~216 tok/s</code> Fast Mode via NeuralTrust); Claude Opus 5.5 (<code>60&ndash;95 tok/s</code> std, up to <code>2.5&times;</code> Fast Mode via Artificial Analysis &amp; Anthropic Docs); Claude Sonnet 5.5 (<code>86&ndash;106 tok/s</code>, <code>1.0&ndash;1.2s</code> TTFT via Artificial Analysis); Claude Haiku 5.5 (<code>150&ndash;160+ tok/s</code>, <code>1.1&ndash;1.2s</code> TTFT via Artificial Analysis); GPT-6 Luna (<code>96&ndash;128 tok/s</code> p50, up to <code>157 tok/s</code> peak, <code>1.02&ndash;1.32s</code> p50 latency via Artificial Analysis &amp; OpenRouter); Grok 4.7 (<code>82&ndash;87 tok/s</code> decode, <code>11&ndash;14s</code> Time-to-First-Answer-Token incl. reasoning via Artificial Analysis).
+        <b>Verified Sources (Dec 2026):</b> Live TheGrid logs (Strata <code>0.1.70</code>, Ignis <code>v0.11.3</code>, Basalt <code>v0.7.2</code> @ <code>2800 / 32002 MHz</code>, 49&deg;C); Claude Fable 5.2 (<code>65&ndash;74 tok/s</code> std, <code>1.37s</code> median TTFT via ProviderBench; <code>~216 tok/s</code> Fast Mode via NeuralTrust); Claude Opus 5.5 (<code>60&ndash;95 tok/s</code> std, up to <code>2.5&times;</code> Fast Mode via Artificial Analysis &amp; Anthropic Docs); Claude Sonnet 5.5 (<code>86&ndash;106 tok/s</code>, <code>1.0&ndash;1.2s</code> TTFT via Artificial Analysis); Claude Haiku 5.5 (<code>150&ndash;160+ tok/s</code>, <code>1.1&ndash;1.2s</code> TTFT via Artificial Analysis); GPT-6 Luna (<code>96&ndash;128 tok/s</code> p50, up to <code>157 tok/s</code> peak, <code>1.02&ndash;1.32s</code> p50 latency via Artificial Analysis &amp; OpenRouter); Grok 4.7 (<code>82&ndash;87 tok/s</code> decode, <code>11&ndash;14s</code> Time-to-First-Answer-Token incl. reasoning via Artificial Analysis).
       </p>
     </section>
 
     <footer class="text-center text-xs text-[var(--muted-foreground)] pb-2">
-      TheGrid RTX 5090 &middot; TRON Benchmark Visualizer &middot; Administrated by <span class="font-semibold text-[var(--foreground)]">Brett Yandell</span>
+      TheGrid RTX 5090 &middot; Basalt Benchmark Visualizer &middot; Administrated by <span class="font-semibold text-[var(--foreground)]">Brett Yandell</span>
     </footer>
 
   </div>
@@ -680,7 +680,7 @@
       strata: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Strata"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
       sglang: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="SGLang"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
       ignis: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Ignis"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2.5-5-3-8.5 2.5 2 5 5.5 5 10a8 8 0 1 1-16 0c0-4 2.5-7.5 8-10z"/></svg>`,
-      basalt: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" aria-label="TRON Basalt"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><circle cx="12" cy="12" r="3.5" stroke="#ffffff" stroke-width="1.6"/></svg>`
+      basalt: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" aria-label="Basalt"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><circle cx="12" cy="12" r="3.5" stroke="#ffffff" stroke-width="1.6"/></svg>`
     };
 
     function getBrandKey(e) {
@@ -784,7 +784,7 @@
         icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2.5-5-3-8.5 2.5 2 5 5.5 5 10a8 8 0 1 1-16 0c0-4 2.5-7.5 8-10z"/></svg>'
       },
       {
-        id: 'basalt', isCloud: false, era: 'Era 7 · APEX', name: 'Basalt v0.7.2 (TRON)', subtitle: 'NVFP4 + MTP + 5090 OC · Live',
+        id: 'basalt', isCloud: false, era: 'Era 7 · APEX', name: 'Basalt v0.7.2', subtitle: 'NVFP4 + MTP + 5090 OC · Live',
         color: '#06b6d4', badgeBg: 'rgba(6,182,212,0.18)', model: 'SC117 Abliterated Qwen4-35B-A3B NVFP4',
         precision: '4.5 bpw NVFP4 + dense_i8', os: 'Native Windows (C: Gen 4)', nativeWindows: true, measuredOnGrid: true,
         uncensored: true, uncensoredLabel: 'Yes (0% Refusal Think)',
@@ -796,7 +796,7 @@
         pros: [
           '10,240/10,240 experts resident in VRAM with 6.1–8.5 GiB free headroom at 49°C',
           '4-slot parallel aggregate hits 1,069 tok/s coding / 1,354 tok/s JSON + 36,994 tok/s prefill',
-          'Native Anthropic /v1/messages + x-claude-code-session-id + TRON v1.1.1 4-worktree swarm (15.1s for 4 modules)',
+          'Native Anthropic /v1/messages + x-claude-code-session-id + 4-worktree parallel swarm (15.1s for 4 modules)',
           '4,115 MB/s cold load on Gen 4 TLC C:\\AI\\basalt + 100% bit-exact SHA-256 at 2800 / 32002 MHz OC'
         ],
         bottleneck: 'Hardware ceiling reached: single-thread CPU dispatch on Ryzen 9 3950X is now the only remaining limiter at 600–1,000+ tok/s.',
@@ -813,7 +813,7 @@
         batchTps: 280, batchRange: '4× req (~280)', prefillTps: 14000, prefillRange: '~10K–18K tok/s',
         ttftSec: 1.37, ttftNote: '1.37s median (4s+ high effort)', vramGb: 0, costLabel: 'Frontier Tier',
         source: 'ProviderBench / Artificial Analysis 2026',
-        role: 'Ultra-flagship reasoning model — deliberate 65–74 tok/s stream; TRON is 8.5–13.5× faster for worker loops.'
+        role: 'Ultra-flagship reasoning model — deliberate 65–74 tok/s stream; Basalt is 8.5–13.5× faster for worker loops.'
       },
       {
         id: 'claude-fable-fast', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Fable 5.2 (/fast)',
@@ -823,7 +823,7 @@
         batchTps: 864, batchRange: '4× req (~864, $$$)', prefillTps: 16000, prefillRange: '~12K–20K tok/s',
         ttftSec: 1.37, ttftNote: '1.37s median TTFT', vramGb: 0, costLabel: 'Premium Fast Tier',
         source: 'NeuralTrust / Anthropic Fast Mode 2026',
-        role: 'Fast-tier Fable hits ~216 tok/s — TRON still beats it 2.7× on coding & 4.6× on JSON for $0.'
+        role: 'Fast-tier Fable hits ~216 tok/s — Basalt still beats it 2.7× on coding & 4.6× on JSON for $0.'
       },
       {
         id: 'claude-opus', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Opus 5.5 (Std)',
@@ -833,7 +833,7 @@
         batchTps: 312, batchRange: '4× req (~312)', prefillTps: 14000, prefillRange: '~10K–18K tok/s',
         ttftSec: 1.8, ttftNote: '1.15–3s+ (effort dependent)', vramGb: 0, costLabel: 'High Quota / Sub',
         source: 'Artificial Analysis 2026',
-        role: 'Architect & Final Reviewer — top coding judgment, 7.6–11× slower decode than local TRON.'
+        role: 'Architect & Final Reviewer — top coding judgment, 7.6–11× slower decode than local Basalt.'
       },
       {
         id: 'claude-opus-fast', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Opus 5.5 (/fast)',
@@ -843,7 +843,7 @@
         batchTps: 780, batchRange: '4× req (~780, $$$)', prefillTps: 15000, prefillRange: '~12K–18K tok/s',
         ttftSec: 1.5, ttftNote: 'TTFT unchanged by /fast', vramGb: 0, costLabel: 'Premium Pricing',
         source: 'Anthropic Fast Mode Docs (2.5× OTPS)',
-        role: '2.5× faster Opus output at premium pricing — still 3× slower on coding and 4.7× slower on JSON than TRON.'
+        role: '2.5× faster Opus output at premium pricing — still 3× slower on coding and 4.7× slower on JSON than Basalt.'
       },
       {
         id: 'claude-sonnet', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Sonnet 5.5',
@@ -853,7 +853,7 @@
         batchTps: 384, batchRange: '4× req (~384)', prefillTps: 18000, prefillRange: '~14K–22K tok/s',
         ttftSec: 1.15, ttftNote: '1.0–1.2s TTFT', vramGb: 0, costLabel: 'Medium Quota',
         source: 'Artificial Analysis 2026',
-        role: 'Balanced cloud workhorse — TRON delivers 6.2× faster coding & 9.5× faster JSON locally.'
+        role: 'Balanced cloud workhorse — Basalt delivers 6.2× faster coding & 9.5× faster JSON locally.'
       },
       {
         id: 'claude-haiku', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Haiku 5.5',
@@ -863,7 +863,7 @@
         batchTps: 632, batchRange: '4× req (~632)', prefillTps: 22000, prefillRange: '~18K–26K tok/s',
         ttftSec: 1.15, ttftNote: '1.1–1.2s TTFT', vramGb: 0, costLabel: 'Low Cost API',
         source: 'Artificial Analysis 2026',
-        role: 'Cloud subagent tier — TRON replaces it locally at 3.7–6.2× speed with 7.7× lower TTFT for $0.'
+        role: 'Cloud subagent tier — Basalt replaces it locally at 3.7–6.2× speed with 7.7× lower TTFT for $0.'
       },
       {
         id: 'gpt6-luna', isCloud: true, provider: 'OpenAI Cloud', name: 'GPT-6 Luna',
@@ -873,7 +873,7 @@
         batchTps: 512, batchRange: '4× req (~512)', prefillTps: 25000, prefillRange: '~20K–30K tok/s',
         ttftSec: 1.15, ttftNote: '1.02–1.32s p50 latency', vramGb: 0, costLabel: '$0.10/$0.50 / 1M',
         source: 'Artificial Analysis & OpenRouter 2026',
-        role: 'OpenAI fast/budget 1.05M-ctx tier ($0.10/$0.50 per 1M) — TRON is 4.6× faster coding & 6.4× faster JSON.'
+        role: 'OpenAI fast/budget 1.05M-ctx tier ($0.10/$0.50 per 1M) — Basalt is 4.6× faster coding & 6.4× faster JSON.'
       },
       {
         id: 'grok-47', isCloud: true, provider: 'xAI Cloud', name: 'Grok 4.7',
@@ -883,7 +883,7 @@
         batchTps: 340, batchRange: '4× req (~340)', prefillTps: 16000, prefillRange: '~12K–20K tok/s',
         ttftSec: 1.5, ttftNote: '11–14s to 1st answer (thinking)', vramGb: 0, costLabel: 'xAI API / Sub',
         source: 'Artificial Analysis 2026 (xhigh 85–87 t/s)',
-        role: 'Deep-reasoning xAI flagship (82–87 tok/s stream, 11–14s to first answer); TRON is 7–11× faster.'
+        role: 'Deep-reasoning xAI flagship (82–87 tok/s stream, 11–14s to first answer); Basalt is 7–11× faster.'
       }
     ];
 
@@ -1188,7 +1188,7 @@
         const pct = ((val / leaderVal) * 100).toFixed(1);
         const ttft = raceMode === 'prefill' ? 0 : e.ttftSec;
         const finishSec = (ttft + cfg.targetTokens / val).toFixed(2);
-        const shortName = e.id === 'basalt' ? 'TRON (Basalt v0.7.2)' : e.name;
+        const shortName = e.id === 'basalt' ? 'Basalt v0.7.2' : e.name;
         const hostPill = e.isCloud
           ? '<span class="hidden md:inline rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 text-[9px] font-bold tracking-wide shrink-0">CLOUD</span>'
           : '<span class="hidden md:inline rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 px-1.5 py-0.5 text-[9px] font-bold tracking-wide shrink-0">5090</span>';
@@ -1379,7 +1379,7 @@
                   <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${c.provider} &middot; ${c.costLabel}</div>
                 </div>
                 <span class="rounded-lg bg-cyan-500/15 border border-cyan-500/35 px-2 py-1 text-xs font-extrabold num text-cyan-400 shrink-0">
-                  TRON ${codeMult}&times;
+                  Basalt ${codeMult}&times;
                 </span>
               </div>
 
@@ -1393,7 +1393,7 @@
                 </div>
                 <div class="text-[var(--muted-foreground)] pt-0.5 space-y-0.5">
                   <div>TTFT: <b class="num text-[var(--foreground)]">${c.ttftNote}</b></div>
-                  <div>vs. TRON JSON: <b class="num text-cyan-400">${jsonMult}&times; faster</b></div>
+                  <div>vs. Basalt JSON: <b class="num text-cyan-400">${jsonMult}&times; faster</b></div>
                 </div>
               </div>
             </div>
