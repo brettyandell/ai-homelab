@@ -8,7 +8,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://brettyandell.github.io/ai-homelab/" />
   <meta property="og:title" content="TheGrid RTX 5090 — From Ollama to Basalt v0.7.2 | Administrated by Brett Yandell" />
-  <meta property="og:description" content="Watch a local RTX 5090 running Qwen4-35B-A3B on Basalt (618–1,354 tok/s, 37K prefill) race Cloud Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, and Grok 4.7 as TRON Light Cycles." />
+  <meta property="og:description" content="Watch a local RTX 5090 running Qwen4-35B-A3B on Basalt (763 tok/s single-stream, 2,337 tok/s across 8 slots, 37K prefill) race Cloud Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, and Grok 4.7 as TRON Light Cycles." />
   <meta property="og:image" content="https://brettyandell.github.io/ai-homelab/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -295,7 +295,7 @@
       <a href="#sec-race" class="shrink-0 inline-flex items-center gap-1 rounded-full border border-cyan-500/50 bg-cyan-500/15 px-3 min-h-[36px] text-xs font-bold text-cyan-400">⚡ Light Cycles</a>
       <a href="#sec-timeline" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Timeline</a>
       <a href="#sec-effort" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Effort Levels</a>
-      <a href="#sec-parallel" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">4-Slot Proof</a>
+      <a href="#sec-parallel" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">8-Slot Proof</a>
       <a href="#sec-cloud" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Cloud vs Local</a>
       <a href="#sec-versus" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Head-to-Head</a>
       <a href="#sec-matrix" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Speed Matrix</a>
@@ -333,20 +333,20 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0">
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2.5">
-            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Peak Decode (1-Slot)</div>
-            <div class="text-base sm:text-lg font-bold num text-cyan-400 whitespace-nowrap">1,002 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Single-Stream Code</div>
+            <div class="text-base sm:text-lg font-bold num text-cyan-400 whitespace-nowrap">763 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
           </div>
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2.5">
-            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">4-Slot Aggregate</div>
-            <div class="text-base sm:text-lg font-bold num text-emerald-400 whitespace-nowrap">1,354 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">8-Slot Aggregate</div>
+            <div class="text-base sm:text-lg font-bold num text-emerald-400 whitespace-nowrap">2,337 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
           </div>
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2.5">
             <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">vs. Claude Fable / Opus</div>
-            <div class="text-base sm:text-lg font-bold num text-amber-400 whitespace-nowrap">7&ndash;14&times; <span class="text-xs font-normal text-[var(--muted-foreground)]">faster</span></div>
+            <div class="text-base sm:text-lg font-bold num text-amber-400 whitespace-nowrap">8&ndash;11&times; <span class="text-xs font-normal text-[var(--muted-foreground)]">faster</span></div>
           </div>
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2.5">
-            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">23K Prefill &middot; 49&deg;C</div>
-            <div class="text-base sm:text-lg font-bold num text-violet-400 whitespace-nowrap">36,994 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Prefill &middot; 37K Prompt</div>
+            <div class="text-base sm:text-lg font-bold num text-violet-400 whitespace-nowrap">37,165 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
           </div>
         </div>
       </div>
@@ -429,9 +429,9 @@
         <div class="flex flex-col xl:flex-row xl:items-center gap-2 w-full md:w-auto">
           <div id="raceModes" role="tablist" aria-label="Race benchmark mode" class="grid grid-cols-2 sm:inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 gap-1 sm:gap-0.5 w-full md:w-auto">
             <button data-mode="code" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">Code / Chat</button>
-            <button data-mode="json" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">JSON Peak</button>
+            <button data-mode="json" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">Structured JSON</button>
             <button data-mode="batch" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">4-Slot Parallel</button>
-            <button data-mode="prefill" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">23K Prefill</button>
+            <button data-mode="prefill" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">37K Prefill</button>
           </div>
           <span id="raceDesc" class="hidden xl:inline text-xs text-[var(--muted-foreground)]">Target: generate 1,200 coding tokens (1:1 real-time + TTFT).</span>
         </div>
@@ -473,63 +473,72 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 class="text-lg font-semibold flex items-center gap-2"><span>🧠</span> Basalt Effort Levels (Thinking Depth)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Measured live on TheGrid: same coding prompt (LRU cache with TTL + tests), 16K token cap, every run finished cleanly. Tap a level for details.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Measured on TheGrid early on 12/10 with the earlier MTP 4-slot setup: same coding prompt (LRU cache with TTL + tests), 16K token cap, every run finished cleanly. Tap a level for details.</p>
         </div>
         <div id="effortTabs" role="tablist" aria-label="Effort level" class="grid grid-cols-5 sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5 w-full sm:w-auto"></div>
       </div>
       <div id="effortDetail" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 grid grid-cols-2 lg:grid-cols-5 gap-3 num"></div>
       <div id="effortBars" class="space-y-3"></div>
       <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-        <b>Takeaways:</b> decode speed stays at 618&ndash;718 tok/s at every level; the cost of thinking is the wait before the answer starts (0.5 s for No-Think up to ~10.5 s for Extra). Give thinking levels at least 8&ndash;16K max tokens: a 4K cap cuts Medium/High/Extra off mid-thought. Single run per level, so small differences are within noise.
+        <b>Takeaways:</b> decode speed stayed at 618&ndash;718 tok/s at every level on that setup; the cost of thinking is the wait before the answer starts (0.5 s for No-Think up to ~10.5 s for Extra). Give thinking levels at least 8&ndash;16K max tokens: a 4K cap cuts Medium/High/Extra off mid-thought. Single run per level, so small differences are within noise. These five levels have not been re-measured on the live DFlash 2 setup; a separate 3K-cap test there ran 763 tok/s at No-Think and 501 tok/s at High.
       </p>
     </section>
 
-    <!-- ==================== 2c. 4-SLOT PARALLEL PROOF ==================== -->
+    <!-- ==================== 2c. 8-SLOT PARALLEL PROOF ==================== -->
     <section id="sec-parallel" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4">
       <div>
-        <h2 class="text-lg font-semibold flex items-center gap-2"><span>🏁</span> 4-Slot Parallel Proof (Measured Today)</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">The same 4 engineering tasks fanned out across Basalt's 4 GPU slots (LPT scheduling + prefix pre-warm). Aggregate decode throughput on a single RTX 5090, $0 cloud cost.</p>
+        <h2 class="text-lg font-semibold flex items-center gap-2"><span>🏁</span> 8-Slot Parallel Proof (Measured 12/10)</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Parallel coding streams on a single RTX 5090, each with a 3K-token cap and a shared pre-warmed prefix. Aggregate decode throughput, $0 cloud cost.</p>
       </div>
       <div class="space-y-3">
         <div class="space-y-1">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-rose-400">Naive cold 4-way (no pre-warm)</span>
-            <span class="num text-[var(--muted-foreground)]">138 tok/s &middot; 2,048 tok / 14.8 s</span>
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="font-bold text-slate-400">Earlier setup &middot; MTP, 4 slots, 4 streams</span>
+            <span class="num text-[var(--muted-foreground)] shrink-0">1,332 tok/s</span>
           </div>
-          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Naive cold 4-way parallel: 138 tokens per second aggregate">
-            <div class="h-full rounded-full" style="width:10%; background:#f43f5e"></div>
-          </div>
-        </div>
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-cyan-400">Basalt 4-slot &middot; JSON structured</span>
-            <span class="num text-[var(--muted-foreground)]">1,034 tok/s &middot; 21,506 tok / 20.8 s</span>
-          </div>
-          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Basalt 4-slot parallel with JSON structured output: 1034 tokens per second aggregate">
-            <div class="h-full rounded-full" style="width:74%; background:#22d3ee"></div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Earlier setup, MTP drafter, 4 slots, 4 streams: 1332 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:55%; background:#94a3b8"></div>
           </div>
         </div>
         <div class="space-y-1">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-emerald-400">Basalt 4-slot &middot; free-form</span>
-            <span class="num text-[var(--muted-foreground)]">1,202 tok/s &middot; 57,626 tok / 47.9 s</span>
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="font-bold text-violet-400">MTP, 8 slots &middot; 8 streams</span>
+            <span class="num text-[var(--muted-foreground)] shrink-0">1,709 tok/s</span>
           </div>
-          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Basalt 4-slot parallel free-form output: 1202 tokens per second aggregate">
-            <div class="h-full rounded-full" style="width:86%; background:#34d399"></div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="MTP drafter, 8 slots, 8 streams: 1709 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:71%; background:#a78bfa"></div>
           </div>
         </div>
         <div class="space-y-1">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-violet-400">Historical sustained peak (dedicated slots)</span>
-            <span class="num text-[var(--muted-foreground)]">1,354 tok/s &middot; JSON workload</span>
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="font-bold text-amber-400">Live &middot; DFlash 2, 8 slots &middot; 4 streams</span>
+            <span class="num text-[var(--muted-foreground)] shrink-0">1,655 tok/s</span>
           </div>
-          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Historical peak: 1354 tokens per second aggregate">
-            <div class="h-full rounded-full" style="width:97%; background:#a78bfa"></div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Live setup, DFlash 2 drafter, 8 slots, 4 streams: 1655 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:69%; background:#fbbf24"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="font-bold text-cyan-400">Live &middot; DFlash 2, 8 slots &middot; 8 streams code</span>
+            <span class="num text-[var(--muted-foreground)] shrink-0">2,337 tok/s</span>
+          </div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Live setup, DFlash 2 drafter, 8 slots, 8 coding streams: 2337 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:97%; background:#22d3ee"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="font-bold text-emerald-400">Live &middot; DFlash 2, 8 slots &middot; 8 streams strict JSON</span>
+            <span class="num text-[var(--muted-foreground)] shrink-0">2,343 tok/s</span>
+          </div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Live setup, DFlash 2 drafter, 8 slots, 8 strict JSON streams: 2343 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:97%; background:#34d399"></div>
           </div>
         </div>
       </div>
       <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-        <b>Takeaways:</b> prefix pre-warm is the whole game &mdash; it turned 138 tok/s cold-parallel into 1,034&ndash;1,202 tok/s aggregate (7.5&times;+), with pre-warm costing only 0.08&ndash;0.33 s. Structured JSON output is a <i>reliability</i> win, not a speed win: all 4 JSON items returned valid, parseable results (<code>finish_reason: stop</code>) at the same speed class. Today's runs cleared 1,000 tok/s aggregate <i>while the orchestrator chat itself occupied one slot</i> &mdash; a dedicated 4-worker fan-out is the path to the 1,354 peak.
+        <b>Takeaways:</b> moving from 4 slots with the MTP drafter to 8 slots with DFlash 2 took 8 simultaneous streams from 1,272 tok/s (queued on 4 slots) to 2,337 tok/s, an 84% gain. The cost is single-stream speed: prose runs at 399 tok/s (453 on MTP), high-effort code at 501 (538 on MTP), and no-think code about 5% slower (763 vs 802). Shared documents belong in the <i>system</i> message: a 115K-token document there was reused by all 7 follow-up questions, and by none when it sat in the user message. Figures are medians of 5 to 10 runs; the live setup was measured in one round of 5.
       </p>
     </section>
 
@@ -557,7 +566,7 @@
           <div class="font-bold text-cyan-400 text-sm">TheGrid Hybrid Workflow</div>
           <p class="text-[var(--muted-foreground)] leading-relaxed">
             <b class="text-[var(--foreground)]">Frontier Architect (Claude Fable / Opus):</b> specs, hard root-cause debugging, final diff sign-off &rarr;
-            <b class="text-[var(--foreground)]">Local Basalt (4-Slot Swarm &amp; MCP):</b> repo mapping, JSON extraction, parallel implementation, test loops, uncensored red-teaming at 3&times;&ndash;14&times; cloud speed.
+            <b class="text-[var(--foreground)]">Local Basalt (8-Slot Swarm &amp; MCP):</b> repo mapping, JSON extraction, parallel implementation, test loops, uncensored red-teaming at 3.5&times;&ndash;11&times; cloud speed.
           </p>
         </div>
         <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-3 shrink-0 num">
@@ -570,7 +579,7 @@
             <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Local TTFT</div>
           </div>
           <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 sm:px-3 py-2 text-center">
-            <div class="text-violet-400 font-bold text-sm">4&times; Slots</div>
+            <div class="text-violet-400 font-bold text-sm">8&times; Slots</div>
             <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Worktrees</div>
           </div>
         </div>
@@ -624,7 +633,7 @@
           <label for="mobileSort" class="text-xs font-semibold text-[var(--muted-foreground)] shrink-0">Sort by:</label>
           <select id="mobileSort" class="flex-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 min-h-[44px] text-base font-semibold text-[var(--foreground)] cursor-pointer">
             <option value="codeTps:-1">Code Decode (Fastest)</option>
-            <option value="jsonTps:-1">JSON Peak (Fastest)</option>
+            <option value="jsonTps:-1">Structured JSON (Fastest)</option>
             <option value="batchTps:-1">4-Slot / Parallel (Fastest)</option>
             <option value="ttftSec:1">TTFT Latency (Lowest)</option>
             <option value="vramGb:1">VRAM Usage (Lowest)</option>
@@ -642,7 +651,7 @@
               <th class="py-3 px-3 font-semibold">Details / Verified Source</th>
               <th class="py-3 px-3 font-semibold">Host</th>
               <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="codeTps">Code Decode &#8693;</th>
-              <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="jsonTps">JSON Peak &#8693;</th>
+              <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="jsonTps">Structured JSON &#8693;</th>
               <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="batchTps">4-Slot / Batch &#8693;</th>
               <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="ttftSec">TTFT &#8693;</th>
               <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="vramGb">VRAM / Cost &#8693;</th>
@@ -653,7 +662,7 @@
       </div>
 
       <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-        <b>Verified Sources (Dec 2026):</b> Live TheGrid logs (Strata <code>0.1.70</code>, Ignis <code>v0.11.3</code>, Basalt <code>v0.7.2</code> @ <code>2800 / 32002 MHz</code>, 49&deg;C); Claude Fable 5.2 (<code>65&ndash;74 tok/s</code> std, <code>1.37s</code> median TTFT via ProviderBench; <code>~216 tok/s</code> Fast Mode via NeuralTrust); Claude Opus 5.5 (<code>60&ndash;95 tok/s</code> std, up to <code>2.5&times;</code> Fast Mode via Artificial Analysis &amp; Anthropic Docs); Claude Sonnet 5.5 (<code>86&ndash;106 tok/s</code>, <code>1.0&ndash;1.2s</code> TTFT via Artificial Analysis); Claude Haiku 5.5 (<code>150&ndash;160+ tok/s</code>, <code>1.1&ndash;1.2s</code> TTFT via Artificial Analysis); GPT-6 Luna (<code>96&ndash;128 tok/s</code> p50, up to <code>157 tok/s</code> peak, <code>1.02&ndash;1.32s</code> p50 latency via Artificial Analysis &amp; OpenRouter); Grok 4.7 (<code>82&ndash;87 tok/s</code> decode, <code>11&ndash;14s</code> Time-to-First-Answer-Token incl. reasoning via Artificial Analysis).
+        <b>Verified Sources (Dec 2026):</b> Live TheGrid logs (Strata <code>0.1.70</code>, Ignis <code>v0.11.3</code>, Basalt <code>v0.7.2</code> @ <code>2800 / 32002 MHz</code>, 49&deg;C); Claude Fable 5.2 (<code>65&ndash;74 tok/s</code> std, <code>1.37s</code> median TTFT via ProviderBench; <code>~216 tok/s</code> Fast Mode via NeuralTrust); Claude Opus 5.5 (<code>60&ndash;95 tok/s</code> std, up to <code>2.5&times;</code> Fast Mode via Artificial Analysis &amp; Anthropic Docs); Claude Sonnet 5.5 (<code>86&ndash;106 tok/s</code>, <code>1.0&ndash;1.2s</code> TTFT via Artificial Analysis); Claude Haiku 5.5 (<code>150&ndash;160+ tok/s</code>, <code>1.1&ndash;1.2s</code> TTFT via Artificial Analysis); GPT-6 Luna (<code>96&ndash;128 tok/s</code> p50, up to <code>157 tok/s</code> peak, <code>1.02&ndash;1.32s</code> p50 latency via Artificial Analysis &amp; OpenRouter); Grok 4.7 (<code>82&ndash;87 tok/s</code> decode, <code>11&ndash;14s</code> Time-to-First-Answer-Token incl. reasoning via Artificial Analysis). <b>Basalt speeds</b> are from the live setup (DFlash 2 drafter, 8 slots, 524K context, <code>kv: nvfp4</code>), measured 2026-12-10: median of 5 runs in one round, 3K-token cap per stream.
       </p>
     </section>
 
@@ -738,7 +747,7 @@
         context: '262K', api: 'OpenAI',
         verdict: 'Huge 125B A6B looped reasoning model — ran smoothly after fixing WDDM vram_elastic, but heavy on RAM & prefill.',
         pros: ['Measured live on TheGrid at 141.4 tok/s avg after fixing 10x WDDM paging bug', 'Full 262K context, vision support, and deep T=2 recurrent-depth reasoning'],
-        bottleneck: 'Required ~76 GiB locked RAM + 30.5 GiB VRAM (35–50s RAM reclamation wait on restart) and 3.4K tok/s prefill — 10.8x slower prefill than Basalt NVFP4.',
+        bottleneck: 'Required ~76 GiB locked RAM + 30.5 GiB VRAM (35–50s RAM reclamation wait on restart) and 3.4K tok/s prefill — 10.9x slower prefill than Basalt NVFP4.',
         icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
       },
       {
@@ -752,7 +761,7 @@
         context: '64K–128K', api: 'OpenAI',
         verdict: 'Datacenter throughput king for multi-user Linux clusters, but Python overhead holds back single-user speed.',
         pros: ['True Blackwell FP4 kernels & mature continuous batching', 'Great multi-tenant server tooling for cloud GPU boxes'],
-        bottleneck: 'No native Windows build (WSL2 adds Hyper-V + WDDM overhead); single-user MTP decode (~215 tok/s) is ~2.7x slower than Basalt.',
+        bottleneck: 'No native Windows build (WSL2 adds Hyper-V + WDDM overhead); single-user MTP decode (~215 tok/s) is ~3.5x slower than Basalt.',
         icon: BRAND_LOGOS.vllm('w-5 h-5')
       },
       {
@@ -784,22 +793,23 @@
         icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2.5-5-3-8.5 2.5 2 5 5.5 5 10a8 8 0 1 1-16 0c0-4 2.5-7.5 8-10z"/></svg>'
       },
       {
-        id: 'basalt', isCloud: false, era: 'Era 7 · APEX', name: 'Basalt v0.7.2', subtitle: 'NVFP4 + MTP + 5090 OC · Live',
+        id: 'basalt', isCloud: false, era: 'Era 7 · APEX', name: 'Basalt v0.7.2', subtitle: 'NVFP4 + DFlash 2 + 8 Slots · Live',
         color: '#06b6d4', badgeBg: 'rgba(6,182,212,0.18)', model: 'SC117 Abliterated Qwen4-35B-A3B NVFP4',
         precision: '4.5 bpw NVFP4 + dense_i8', os: 'Native Windows (C: Gen 4)', nativeWindows: true, measuredOnGrid: true,
         uncensored: true, uncensoredLabel: 'Yes (0% Refusal Think)',
-        codeTps: 591.5, codeRange: '551–592 tok/s (high)', jsonTps: 1001.9, jsonRange: '970–1,002 tok/s',
-        batchTps: 1354, batchRange: '1,354 peak · 1,034 JSON / 1,202 free-form re-verified 12/10', prefillTps: 36994, prefillRange: '30,952–36,994 tok/s (0.6s)',
+        codeTps: 762.6, codeRange: '763 no-think · 501 high-effort', jsonTps: 761.4, jsonRange: '761 tok/s strict JSON',
+        batchTps: 1654.8, batchRange: '1,655 at 4 streams · 2,337 at 8 streams', prefillTps: 37165, prefillRange: '31,662–38,067 tok/s (37K–450K prompts)',
         ttftSec: 0.15, vramGb: 23.6, vramModelGb: 19.4, vramKvGb: 4.2, ramNote: '10.7G PLE + 32G Cache + 4G Prefault',
-        context: '262K (1M KV Ceiling)', api: 'OpenAI + Anthropic Native',
-        verdict: 'Top ~1–2% single-RTX-5090 rig worldwide: native Blackwell FP4, 4-slot git worktree swarm, 49°C, bit-exact.',
+        context: '524K (3.4M-token KV ceiling)', api: 'OpenAI + Anthropic Native',
+        verdict: 'Top ~1–2% single-RTX-5090 rig worldwide: native Blackwell FP4, 8-slot git worktree swarm, 49°C, bit-exact.',
         pros: [
           '10,240/10,240 experts resident in VRAM with 6.1–8.5 GiB free headroom at 49°C',
-          '4-slot parallel aggregate hits 1,069 tok/s coding / 1,354 tok/s JSON + 36,994 tok/s prefill',
-          'Native Anthropic /v1/messages + x-claude-code-session-id + 4-worktree parallel swarm (15.1s for 4 modules)',
+          '8 parallel streams reach 2,337 tok/s coding / 2,343 tok/s strict JSON (1,655 at 4 streams)',
+          'Reads a 450K-token prompt at 31,662 tok/s with every planted fact recalled (524K context)',
+          'Native Anthropic /v1/messages + x-claude-code-session-id + git-worktree parallel swarm on up to 8 slots',
           '4,115 MB/s cold load on Gen 4 TLC C:\\AI\\basalt + 100% bit-exact SHA-256 at 2800 / 32002 MHz OC'
         ],
-        bottleneck: 'Hardware ceiling reached: single-thread CPU dispatch on Ryzen 9 3950X is now the only remaining limiter at 600–1,000+ tok/s.',
+        bottleneck: 'Single-stream trade-off: the DFlash 2 drafter that makes 8 slots fast is slower than MTP for one stream (prose 399 vs 453 tok/s, high-effort code 501 vs 538). Single-thread CPU dispatch on the Ryzen 9 3950X is the other remaining limiter.',
         icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><circle cx="12" cy="12" r="3.5"/></svg>'
       }
     ];
@@ -813,7 +823,7 @@
         batchTps: 280, batchRange: '4× req (~280)', prefillTps: 14000, prefillRange: '~10K–18K tok/s',
         ttftSec: 1.37, ttftNote: '1.37s median (4s+ high effort)', vramGb: 0, costLabel: 'Frontier Tier',
         source: 'ProviderBench / Artificial Analysis 2026',
-        role: 'Ultra-flagship reasoning model — deliberate 65–74 tok/s stream; Basalt is 8.5–13.5× faster for worker loops.'
+        role: 'Ultra-flagship reasoning model — deliberate 65–74 tok/s stream; Basalt is 10–11× faster for worker loops.'
       },
       {
         id: 'claude-fable-fast', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Fable 5.2 (/fast)',
@@ -823,7 +833,7 @@
         batchTps: 864, batchRange: '4× req (~864, $$$)', prefillTps: 16000, prefillRange: '~12K–20K tok/s',
         ttftSec: 1.37, ttftNote: '1.37s median TTFT', vramGb: 0, costLabel: 'Premium Fast Tier',
         source: 'NeuralTrust / Anthropic Fast Mode 2026',
-        role: 'Fast-tier Fable hits ~216 tok/s — Basalt still beats it 2.7× on coding & 4.6× on JSON for $0.'
+        role: 'Fast-tier Fable hits ~216 tok/s — Basalt still beats it 3.5× on coding and on JSON for $0.'
       },
       {
         id: 'claude-opus', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Opus 5.5 (Std)',
@@ -833,7 +843,7 @@
         batchTps: 312, batchRange: '4× req (~312)', prefillTps: 14000, prefillRange: '~10K–18K tok/s',
         ttftSec: 1.8, ttftNote: '1.15–3s+ (effort dependent)', vramGb: 0, costLabel: 'High Quota / Sub',
         source: 'Artificial Analysis 2026',
-        role: 'Architect & Final Reviewer — top coding judgment, 7.6–11× slower decode than local Basalt.'
+        role: 'Architect & Final Reviewer — top coding judgment, 8.5–9.8× slower decode than local Basalt.'
       },
       {
         id: 'claude-opus-fast', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Opus 5.5 (/fast)',
@@ -843,7 +853,7 @@
         batchTps: 780, batchRange: '4× req (~780, $$$)', prefillTps: 15000, prefillRange: '~12K–18K tok/s',
         ttftSec: 1.5, ttftNote: 'TTFT unchanged by /fast', vramGb: 0, costLabel: 'Premium Pricing',
         source: 'Anthropic Fast Mode Docs (2.5× OTPS)',
-        role: '2.5× faster Opus output at premium pricing — still 3× slower on coding and 4.7× slower on JSON than Basalt.'
+        role: '2.5× faster Opus output at premium pricing — still 3.9× slower on coding and 3.5× slower on JSON than Basalt.'
       },
       {
         id: 'claude-sonnet', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Sonnet 5.5',
@@ -853,7 +863,7 @@
         batchTps: 384, batchRange: '4× req (~384)', prefillTps: 18000, prefillRange: '~14K–22K tok/s',
         ttftSec: 1.15, ttftNote: '1.0–1.2s TTFT', vramGb: 0, costLabel: 'Medium Quota',
         source: 'Artificial Analysis 2026',
-        role: 'Balanced cloud workhorse — Basalt delivers 6.2× faster coding & 9.5× faster JSON locally.'
+        role: 'Balanced cloud workhorse — Basalt delivers 7.9× faster coding & 7.2× faster JSON locally.'
       },
       {
         id: 'claude-haiku', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Haiku 5.5',
@@ -863,7 +873,7 @@
         batchTps: 632, batchRange: '4× req (~632)', prefillTps: 22000, prefillRange: '~18K–26K tok/s',
         ttftSec: 1.15, ttftNote: '1.1–1.2s TTFT', vramGb: 0, costLabel: 'Low Cost API',
         source: 'Artificial Analysis 2026',
-        role: 'Cloud subagent tier — Basalt replaces it locally at 3.7–6.2× speed with 7.7× lower TTFT for $0.'
+        role: 'Cloud subagent tier — Basalt replaces it locally at 4.7–4.8× speed with 7.7× lower TTFT for $0.'
       },
       {
         id: 'gpt6-luna', isCloud: true, provider: 'OpenAI Cloud', name: 'GPT-6 Luna',
@@ -873,7 +883,7 @@
         batchTps: 512, batchRange: '4× req (~512)', prefillTps: 25000, prefillRange: '~20K–30K tok/s',
         ttftSec: 1.15, ttftNote: '1.02–1.32s p50 latency', vramGb: 0, costLabel: '$0.10/$0.50 / 1M',
         source: 'Artificial Analysis & OpenRouter 2026',
-        role: 'OpenAI fast/budget 1.05M-ctx tier ($0.10/$0.50 per 1M) — Basalt is 4.6× faster coding & 6.4× faster JSON.'
+        role: 'OpenAI fast/budget 1.05M-ctx tier ($0.10/$0.50 per 1M) — Basalt is 6.0× faster coding & 4.8× faster JSON.'
       },
       {
         id: 'grok-47', isCloud: true, provider: 'xAI Cloud', name: 'Grok 4.7',
@@ -883,7 +893,7 @@
         batchTps: 340, batchRange: '4× req (~340)', prefillTps: 16000, prefillRange: '~12K–20K tok/s',
         ttftSec: 1.5, ttftNote: '11–14s to 1st answer (thinking)', vramGb: 0, costLabel: 'xAI API / Sub',
         source: 'Artificial Analysis 2026 (xhigh 85–87 t/s)',
-        role: 'Deep-reasoning xAI flagship (82–87 tok/s stream, 11–14s to first answer); Basalt is 7–11× faster.'
+        role: 'Deep-reasoning xAI flagship (82–87 tok/s stream, 11–14s to first answer); Basalt is 8–9× faster.'
       }
     ];
 
@@ -891,9 +901,9 @@
 
     const RACE_CONFIGS = {
       code:    { label: 'Code / Chat (1-Slot)', key: 'codeTps',    targetTokens: 1200,  unit: 'tok',        desc: 'Target: generate 1,200 coding tokens (1:1 real-time seconds + verified TTFT handshake delay).' },
-      json:    { label: 'JSON Peak',            key: 'jsonTps',    targetTokens: 1500,  unit: 'tok',        desc: 'Target: generate 1,500 structured JSON tokens (1:1 real-time seconds + TTFT).' },
+      json:    { label: 'Structured JSON',      key: 'jsonTps',    targetTokens: 1500,  unit: 'tok',        desc: 'Target: generate 1,500 structured JSON tokens (1:1 real-time seconds + TTFT).' },
       batch:   { label: '4-Slot Parallel',      key: 'batchTps',   targetTokens: 4800,  unit: 'tok',        desc: 'Target: generate 4,800 tokens across 4 concurrent workers (1:1 real-time + TTFT).' },
-      prefill: { label: '23K Cold Prefill',     key: 'prefillTps', targetTokens: 23003, unit: 'prompt tok', desc: 'Target: ingest a cold 23,003-token codebase prompt (1:1 real-time).' }
+      prefill: { label: '37K Cold Prefill',     key: 'prefillTps', targetTokens: 37009, unit: 'prompt tok', desc: 'Target: ingest a cold 37,009-token prompt (1:1 real-time).' }
     };
 
     let selectedId = 'basalt';
@@ -946,10 +956,10 @@
       const freePct = ((freeGb / 32) * 100).toFixed(1);
 
       const bars = [
-        { label: 'Code / Chat Decode (1-Slot)', val: e.codeRange,    pct: Math.min(100, (e.codeTps / 600) * 100) },
-        { label: 'Structured JSON Peak',        val: e.jsonRange,    pct: Math.min(100, (e.jsonTps / 1005) * 100) },
-        { label: '4-Slot / Parallel Aggregate', val: e.batchRange,   pct: Math.min(100, (e.batchTps / 1360) * 100) },
-        { label: 'Cold Prompt Prefill',         val: e.prefillRange, pct: Math.min(100, (e.prefillTps / 37000) * 100) }
+        { label: 'Code / Chat Decode (1-Slot)', val: e.codeRange,    pct: Math.min(100, (e.codeTps / 770) * 100) },
+        { label: 'Structured JSON (1-Slot)',    val: e.jsonRange,    pct: Math.min(100, (e.jsonTps / 770) * 100) },
+        { label: '4-Slot / Parallel Aggregate', val: e.batchRange,   pct: Math.min(100, (e.batchTps / 1670) * 100) },
+        { label: 'Cold Prompt Prefill',         val: e.prefillRange, pct: Math.min(100, (e.prefillTps / 37500) * 100) }
       ];
 
       document.getElementById('eraInspector').innerHTML = `
@@ -1448,7 +1458,7 @@
 
       const cards = [
         { title: 'Code / Chat Decode',   aVal: `${Math.round(a.codeTps)} tok/s`,                 bVal: `${Math.round(b.codeTps)} tok/s`,                 mult: a.codeTps / b.codeTps },
-        { title: 'JSON Peak Decode',     aVal: `${Math.round(a.jsonTps).toLocaleString()} tok/s`, bVal: `${Math.round(b.jsonTps).toLocaleString()} tok/s`, mult: a.jsonTps / b.jsonTps },
+        { title: 'Structured JSON',      aVal: `${Math.round(a.jsonTps).toLocaleString()} tok/s`, bVal: `${Math.round(b.jsonTps).toLocaleString()} tok/s`, mult: a.jsonTps / b.jsonTps },
         { title: '4-Slot / 4× Parallel', aVal: `${Math.round(a.batchTps).toLocaleString()} tok/s`, bVal: `${Math.round(b.batchTps).toLocaleString()} tok/s`, mult: a.batchTps / b.batchTps },
         fourthCard
       ];
@@ -1561,7 +1571,7 @@
                   <div class="font-bold" style="color:${e.color}">${Math.round(e.codeTps).toLocaleString()} tok/s</div>
                 </div>
                 <div>
-                  <div class="text-[10px] text-[var(--muted-foreground)]">JSON Peak</div>
+                  <div class="text-[10px] text-[var(--muted-foreground)]">Structured JSON</div>
                   <div class="font-bold">${Math.round(e.jsonTps).toLocaleString()} tok/s</div>
                 </div>
                 <div>
