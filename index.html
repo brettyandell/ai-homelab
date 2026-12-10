@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheGrid RTX 5090 — From Ollama to TRON | Administrated by Brett Yandell</title>
+  <meta name="description" content="Interactive RTX 5090 benchmark timeline administrated by Brett Yandell — comparing Ollama, llama.cpp, Strata, vLLM, SGLang, Ignis, and TRON (Basalt v0.7.2) against Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, and Grok 4.7." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://brettyandell.github.io/ai-homelab/" />
+  <meta property="og:title" content="TheGrid RTX 5090 — From Ollama to TRON | Administrated by Brett Yandell" />
+  <meta property="og:description" content="Watch a local RTX 5090 running Qwen4-35B-A3B (618–1,354 tok/s, 37K prefill) race Cloud Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, and Grok 4.7 as TRON Light Cycles." />
+  <meta property="og:image" content="https://brettyandell.github.io/ai-homelab/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #070b14;
+      --card: #0e1626;
+      --border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+    section[id] { scroll-margin-top: 62px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    .node-pulse { animation: pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.38); opacity: 0; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    .bar-fill { transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .card-hover { transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+    .card-hover:hover { transform: translateY(-2px); }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* ==================== TRON LIGHT CYCLE ARENA (SINGLE-GLANCE GRID) ==================== */
+    .tron-arena {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(6, 182, 212, 0.14), transparent 65%),
+        linear-gradient(180deg, #040813 0%, #060d1e 100%);
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      box-shadow: inset 0 0 36px rgba(6, 182, 212, 0.08), 0 0 24px rgba(6, 182, 212, 0.10);
+      color: #f1f5f9;
+    }
+    .lc-grid-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      align-items: center;
+    }
+    @media (min-width: 768px) {
+      .lc-grid-row {
+        grid-template-columns: 262px minmax(0, 1fr) 172px;
+        gap: 10px;
+      }
+    }
+    .lc-lane {
+      background: rgba(8, 15, 31, 0.72);
+      border: 1px solid rgba(30, 41, 59, 0.78);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.15s ease;
+    }
+    .lc-lane:hover {
+      background: rgba(14, 26, 52, 0.88);
+      border-color: rgba(6, 182, 212, 0.45);
+    }
+    .lc-lane.lc-apex {
+      border-color: rgba(6, 182, 212, 0.65);
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.14), rgba(8, 15, 31, 0.86) 45%);
+    }
+    .lc-lane.lc-finished {
+      border-color: var(--lc, #06b6d4);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--lc, #06b6d4) 26%, transparent);
+    }
+    .lc-track {
+      position: relative;
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: #030712;
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
+      background-size: 20px 12px;
+      border: 1px solid rgba(6, 182, 212, 0.20);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
+    }
+    @media (min-width: 768px) {
+      .lc-track {
+        height: 27px;
+        background-size: 20px 14px;
+      }
+    }
+    .lc-runway {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 4px;
+      right: 48px;
+    }
+    .lc-markers {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 44px;
+      right: 8px;
+      pointer-events: none;
+    }
+    .lc-start-gate {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, transparent, rgba(6, 182, 212, 0.85), transparent);
+      box-shadow: 0 0 6px rgba(6, 182, 212, 0.65);
+    }
+    .lc-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(148, 163, 184, 0.22), transparent);
+    }
+    .lc-finish-portal {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(34, 211, 238, 0.95) 0px,
+        rgba(34, 211, 238, 0.95) 4px,
+        rgba(15, 23, 42, 0.92) 4px,
+        rgba(15, 23, 42, 0.92) 8px
+      );
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.55);
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .lc-finished .lc-finish-portal {
+      background: linear-gradient(180deg, #ffffff, var(--lc, #22d3ee), #ffffff);
+      box-shadow: 0 0 12px var(--lc, #22d3ee), 0 0 22px var(--lc, #22d3ee);
+    }
+    .lc-ribbon {
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      height: 7px;
+      margin-top: -3.5px;
+      border-radius: 999px 0 0 999px;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        var(--lc, #06b6d4) 20%,
+        #ffffff 50%,
+        var(--lc, #06b6d4) 80%,
+        transparent 100%
+      );
+      box-shadow:
+        0 0 7px var(--lc, #06b6d4),
+        0 0 15px color-mix(in srgb, var(--lc, #06b6d4) 72%, transparent);
+      overflow: hidden;
+      will-change: width;
+    }
+    .lc-ribbon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.9) 50%, transparent 100%);
+      background-size: 75px 100%;
+      opacity: 0;
+    }
+    .lc-racing .lc-ribbon::after {
+      opacity: 0.75;
+      animation: lcPulseFlow 0.5s linear infinite;
+    }
+    @keyframes lcPulseFlow {
+      from { background-position: -75px 0; }
+      to   { background-position: 200px 0; }
+    }
+    .lc-cycle {
+      position: absolute;
+      top: 50%;
+      width: 40px;
+      height: 19px;
+      margin-top: -9.5px;
+      will-change: left, transform;
+      filter: drop-shadow(0 0 5px var(--lc, #06b6d4));
+      z-index: 4;
+    }
+    .lc-preview .lc-ribbon { transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .lc-preview .lc-cycle  { transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .lc-live .lc-ribbon,
+    .lc-live .lc-cycle { transition: none !important; }
+
+    .lc-cycle .lc-beam { opacity: 0; transition: opacity 0.15s ease; }
+    .lc-cycle .lc-spark { opacity: 0.25; }
+    .lc-racing .lc-cycle {
+      transform: skewX(-4deg);
+      animation: lcHum 0.16s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 7px var(--lc, #06b6d4)) drop-shadow(0 0 13px color-mix(in srgb, var(--lc, #06b6d4) 65%, transparent));
+    }
+    .lc-racing .lc-cycle .lc-beam { opacity: 0.85; }
+    .lc-racing .lc-cycle .lc-spark {
+      opacity: 1;
+      animation: lcSpark 0.12s linear infinite alternate;
+    }
+    .lc-charging .lc-cycle {
+      animation: lcCharge 0.36s ease-in-out infinite alternate;
+    }
+    .lc-finished .lc-cycle {
+      transform: skewX(0deg);
+      filter: drop-shadow(0 0 8px var(--lc, #06b6d4)) drop-shadow(0 0 13px rgba(255, 255, 255, 0.75));
+    }
+    .lc-finished .lc-cycle .lc-beam { opacity: 0.35; }
+
+    @keyframes lcHum {
+      from { transform: skewX(-4deg) translateY(-0.5px); }
+      to   { transform: skewX(-4deg) translateY(0.5px); }
+    }
+    @keyframes lcSpark {
+      from { opacity: 0.65; }
+      to   { opacity: 1; }
+    }
+    @keyframes lcCharge {
+      from {
+        transform: translateX(0px);
+        filter: drop-shadow(0 0 4px var(--lc, #f59e0b));
+      }
+      to {
+        transform: translateX(1.5px);
+        filter: drop-shadow(0 0 11px var(--lc, #f59e0b)) drop-shadow(0 0 16px #ffffff);
+      }
+    }
+    .lc-ignition-tag {
+      position: absolute;
+      left: 50px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 3;
+    }
+    .lc-charging .lc-ignition-tag { opacity: 1; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <!-- Mobile Sticky Quick-Jump Navigation -->
+  <nav aria-label="Quick section navigation" class="md:hidden sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--background)]/92 backdrop-blur-md px-3 py-2">
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <a href="#sec-race" class="shrink-0 inline-flex items-center gap-1 rounded-full border border-cyan-500/50 bg-cyan-500/15 px-3 min-h-[36px] text-xs font-bold text-cyan-400">⚡ Light Cycles</a>
+      <a href="#sec-timeline" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Timeline</a>
+      <a href="#sec-effort" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Effort Levels</a>
+      <a href="#sec-parallel" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">4-Slot Proof</a>
+      <a href="#sec-cloud" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Cloud vs Local</a>
+      <a href="#sec-versus" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Head-to-Head</a>
+      <a href="#sec-matrix" class="shrink-0 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-3 min-h-[36px] text-xs font-semibold text-[var(--foreground)]">Speed Matrix</a>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto p-3 sm:p-6 md:p-8 space-y-5 sm:space-y-6">
+
+    <!-- ==================== HERO BANNER ==================== -->
+    <header class="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6 shadow-lg grid-bg">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5">
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2">
+            <div class="inline-flex items-center gap-2 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-cyan-400">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" aria-label="NVIDIA"><path d="M10.212 8.976V7.62c.127-.01.256-.017.388-.021 3.596-.117 5.957 3.184 5.957 3.184s-2.548 3.647-5.282 3.647a3.227 3.227 0 01-1.063-.175v-4.109c1.4.174 1.681.812 2.523 2.258l1.873-1.627a4.905 4.905 0 00-3.67-1.846 6.594 6.594 0 00-.729.044m0-4.476v2.025c.13-.01.259-.019.388-.024 5.002-.174 8.261 4.226 8.261 4.226s-3.743 4.69-7.643 4.69c-.338 0-.675-.031-1.007-.092v1.25c.278.038.558.057.838.057 3.629 0 6.253-1.91 8.794-4.169.421.347 2.146 1.193 2.501 1.564-2.416 2.083-8.048 3.763-11.24 3.763-.308 0-.603-.02-.894-.048V19.5H24v-15H10.21zm0 9.756v1.068c-3.356-.616-4.287-4.21-4.287-4.21a7.173 7.173 0 014.287-2.138v1.172h-.005a3.182 3.182 0 00-2.502 1.178s.615 2.276 2.507 2.931m-5.961-3.3c1.436-1.935 3.604-3.148 5.961-3.336V6.523C5.81 6.887 2 10.723 2 10.723s2.158 6.427 8.21 7.015v-1.166C5.77 16 4.25 10.958 4.25 10.958h-.002z" fill="#76B900" fill-rule="nonzero"/></svg>
+              <span>RTX 5090 32 GB &middot; CLOUD FRONTIER</span>
+            </div>
+            <button id="btnTheme" aria-label="Toggle Light and Dark Theme" class="rounded-full border border-[var(--border)] bg-[var(--background)]/80 px-3.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-cyan-400 hover:border-cyan-500/50 transition cursor-pointer">
+              ☀ Light Mode
+            </button>
+          </div>
+          <div class="space-y-1">
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight">
+              From Ollama to <span class="text-cyan-400">TRON</span> (Basalt v0.7.2)
+            </h1>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--muted-foreground)]">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400" style="box-shadow:0 0 8px #22d3ee"></span>
+              <span>Administrated by <span class="font-semibold text-[var(--foreground)]">Brett Yandell</span></span>
+            </div>
+          </div>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-2xl leading-relaxed">
+            Every local engine benchmarked on a single RTX 5090 &mdash; plus verified speed races and head-to-head showdowns against Cloud <b>Claude (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5)</b>, <b>GPT-6 Luna</b>, and <b>Grok 4.7</b>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2.5">
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Peak Decode (1-Slot)</div>
+            <div class="text-base sm:text-lg font-bold num text-cyan-400 whitespace-nowrap">1,002 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2.5">
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">4-Slot Aggregate</div>
+            <div class="text-base sm:text-lg font-bold num text-emerald-400 whitespace-nowrap">1,354 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2.5">
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">vs. Claude Fable / Opus</div>
+            <div class="text-base sm:text-lg font-bold num text-amber-400 whitespace-nowrap">7&ndash;14&times; <span class="text-xs font-normal text-[var(--muted-foreground)]">faster</span></div>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2.5">
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">23K Prefill &middot; 49&deg;C</div>
+            <div class="text-base sm:text-lg font-bold num text-violet-400 whitespace-nowrap">36,994 <span class="text-xs font-normal text-[var(--muted-foreground)]">tok/s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <svg class="pointer-events-none absolute right-0 top-0 h-full w-64 opacity-20 hidden lg:block" viewBox="0 0 260 180" fill="none">
+        <path d="M260 20 H180 L150 50 H90 L60 80 H0" stroke="#06b6d4" stroke-width="2" />
+        <path d="M260 90 H195 L165 120 H110 L85 145 H0" stroke="#10b981" stroke-width="2" />
+        <path d="M260 155 H140 L115 130 H50" stroke="#8b5cf6" stroke-width="1.5" />
+        <circle cx="150" cy="50" r="4" fill="#06b6d4" />
+        <circle cx="165" cy="120" r="4" fill="#10b981" />
+        <circle cx="115" cy="130" r="3.5" fill="#8b5cf6" />
+      </svg>
+    </header>
+
+    <!-- ==================== 1. INTERACTIVE EVOLUTION TIMELINE ==================== -->
+    <section id="sec-timeline" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4 sm:space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <span>⚡</span> Local Engine Evolution Timeline
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Tap any era along the track (or run Auto-Tour) to inspect architecture, speed, 32 GB VRAM map, and why we upgraded.
+          </p>
+        </div>
+        <div class="grid grid-cols-3 sm:flex items-center gap-2 w-full sm:w-auto">
+          <button id="btnPrev" class="rounded-xl sm:rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-medium hover:border-cyan-500 transition cursor-pointer">&larr; Prev</button>
+          <button id="btnTour" class="rounded-xl sm:rounded-lg border border-cyan-500/50 bg-cyan-500/15 px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-semibold text-cyan-400 hover:bg-cyan-500/25 transition cursor-pointer">&#9654; Auto-Tour</button>
+          <button id="btnNext" class="rounded-xl sm:rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-medium hover:border-cyan-500 transition cursor-pointer">Next &rarr;</button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex md:hidden items-center justify-between text-[11px] text-[var(--muted-foreground)] px-1">
+          <span>7 Local Eras</span>
+          <span class="text-cyan-400 font-medium">&larr; Swipe track &rarr;</span>
+        </div>
+        <div id="timelineScroll" class="relative pt-3 pb-2 overflow-x-auto">
+          <div class="min-w-[680px] relative px-4">
+            <div class="absolute left-10 right-10 top-[34px] h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+              <div id="timelineProgress" class="h-full rounded-full bg-gradient-to-r from-slate-400 via-violet-500 to-cyan-400 bar-fill" style="width: 100%"></div>
+            </div>
+            <div id="timelineNodes" class="relative z-10 grid grid-cols-7 gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="eraInspector" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- ==================== 2. TRON LIGHT CYCLE SPEED RACE ==================== -->
+    <section id="sec-race" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 md:p-5 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold flex items-center gap-2.5">
+            <svg viewBox="0 0 56 26" class="w-8 h-4 shrink-0" style="filter:drop-shadow(0 0 6px #06b6d4)">
+              <circle cx="11" cy="18" r="6" fill="#030712" stroke="#06b6d4" stroke-width="2.2"/>
+              <circle cx="45" cy="18" r="6" fill="#030712" stroke="#06b6d4" stroke-width="2.2"/>
+              <path d="M5 14 Q14 7 25 7 C33 7 39 10 47 11 L54 16 L50 19 L40 16 L14 16 Z" fill="#0b1528" stroke="#06b6d4" stroke-width="1.6"/>
+              <path d="M12 12 Q21 7.5 31 9.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <span>TRON Light Cycle Grid Race</span>
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            All local RTX 5090 engines &amp; Cloud Frontier models racing 1:1 in real time (with verified TTFT ignition delays).
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto">
+          <button id="btnCloudToggle" aria-pressed="true" class="rounded-xl border px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-semibold transition cursor-pointer"></button>
+          <button id="btnSfx" aria-pressed="false" class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-semibold text-[var(--muted-foreground)] hover:border-cyan-500/60 hover:text-cyan-400 transition cursor-pointer" title="Toggle Web Audio Synth SFX">
+            🔇 Grid SFX
+          </button>
+          <button id="btnRace" class="col-span-2 sm:col-span-1 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-4 min-h-[44px] md:min-h-0 md:py-1.5 text-sm md:text-xs shadow-md shadow-cyan-500/20 transition cursor-pointer">
+            ⚡ Launch Light Cycles
+          </button>
+        </div>
+      </div>
+
+      <div id="raceSubtitle" class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 md:px-3 md:py-1.5 text-xs text-[var(--muted-foreground)]">
+        <div class="flex flex-col xl:flex-row xl:items-center gap-2 w-full md:w-auto">
+          <div id="raceModes" role="tablist" aria-label="Race benchmark mode" class="grid grid-cols-2 sm:inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 gap-1 sm:gap-0.5 w-full md:w-auto">
+            <button data-mode="code" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">Code / Chat</button>
+            <button data-mode="json" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">JSON Peak</button>
+            <button data-mode="batch" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">4-Slot Parallel</button>
+            <button data-mode="prefill" role="tab" class="race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer">23K Prefill</button>
+          </div>
+          <span id="raceDesc" class="hidden xl:inline text-xs text-[var(--muted-foreground)]">Target: generate 1,200 coding tokens (1:1 real-time + TTFT).</span>
+        </div>
+        <div class="flex items-center justify-between md:justify-end gap-3 px-1 md:px-0">
+          <span id="racePodium" aria-live="polite" class="text-[11px] sm:text-xs font-semibold text-cyan-400 truncate"></span>
+          <span id="raceClock" aria-live="polite" class="num font-semibold text-[var(--foreground)] shrink-0">Grid Ready</span>
+        </div>
+      </div>
+
+      <div id="raceArena" class="tron-arena lc-preview rounded-xl p-2 sm:p-3 space-y-1.5">
+        <div class="hidden md:grid lc-grid-row px-2.5 pb-1 text-[10px] font-bold tracking-widest uppercase text-cyan-400/75 select-none border-b border-cyan-500/20">
+          <div class="flex items-center justify-between pr-1">
+            <span># &nbsp;Model / Engine</span>
+            <span class="text-slate-500">Host</span>
+          </div>
+          <div class="relative h-4" style="margin-left:44px; margin-right:8px;">
+            <span class="absolute left-0 top-0 text-cyan-400">START</span>
+            <span class="absolute left-1/4 -translate-x-1/2 top-0 text-slate-500">25%</span>
+            <span class="absolute left-1/2 -translate-x-1/2 top-0 text-slate-500">50%</span>
+            <span class="absolute left-3/4 -translate-x-1/2 top-0 text-slate-500">75%</span>
+            <span class="absolute right-0 top-0 text-emerald-400">FINISH</span>
+          </div>
+          <div class="flex items-center justify-between pl-1">
+            <span class="text-slate-400">Speed</span>
+            <span class="text-slate-400">Race Time</span>
+          </div>
+        </div>
+        <!-- Mobile compact legend -->
+        <div class="flex md:hidden items-center justify-between px-1.5 pb-1 text-[10px] font-bold tracking-wider uppercase border-b border-cyan-500/20 select-none">
+          <span class="text-cyan-400">Cyan # = Local 5090 &middot; <span class="text-amber-400">Amber # = Cloud</span></span>
+          <span class="text-slate-400">t/s &middot; Time</span>
+        </div>
+        <div id="raceLanes" class="space-y-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2b. BASALT EFFORT LEVELS ==================== -->
+    <section id="sec-effort" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold flex items-center gap-2"><span>🧠</span> TRON Effort Levels (Thinking Depth)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Measured live on TheGrid: same coding prompt (LRU cache with TTL + tests), 16K token cap, every run finished cleanly. Tap a level for details.</p>
+        </div>
+        <div id="effortTabs" role="tablist" aria-label="Effort level" class="grid grid-cols-5 sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5 w-full sm:w-auto"></div>
+      </div>
+      <div id="effortDetail" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 grid grid-cols-2 lg:grid-cols-5 gap-3 num"></div>
+      <div id="effortBars" class="space-y-3"></div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <b>Takeaways:</b> decode speed stays at 618&ndash;718 tok/s at every level; the cost of thinking is the wait before the answer starts (0.5 s for No-Think up to ~10.5 s for Extra). Give thinking levels at least 8&ndash;16K max tokens: a 4K cap cuts Medium/High/Extra off mid-thought. Single run per level, so small differences are within noise.
+      </p>
+    </section>
+
+    <!-- ==================== 2c. 4-SLOT PARALLEL PROOF ==================== -->
+    <section id="sec-parallel" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4">
+      <div>
+        <h2 class="text-lg font-semibold flex items-center gap-2"><span>🏁</span> 4-Slot Parallel Proof (Measured Today)</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">The same 4 engineering tasks fanned out across Basalt's 4 GPU slots through the TRON harness (LPT scheduling + prefix pre-warm). Aggregate decode throughput on a single RTX 5090, $0 cloud cost.</p>
+      </div>
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-rose-400">Naive cold 4-way (no pre-warm)</span>
+            <span class="num text-[var(--muted-foreground)]">138 tok/s &middot; 2,048 tok / 14.8 s</span>
+          </div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Naive cold 4-way parallel: 138 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:10%; background:#f43f5e"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-cyan-400">TRON batch_map &middot; JSON structured</span>
+            <span class="num text-[var(--muted-foreground)]">1,034 tok/s &middot; 21,506 tok / 20.8 s</span>
+          </div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="TRON batch map with JSON structured output: 1034 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:74%; background:#22d3ee"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-400">TRON batch_map &middot; free-form</span>
+            <span class="num text-[var(--muted-foreground)]">1,202 tok/s &middot; 57,626 tok / 47.9 s</span>
+          </div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="TRON batch map free-form output: 1202 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:86%; background:#34d399"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-violet-400">Historical sustained peak (dedicated slots)</span>
+            <span class="num text-[var(--muted-foreground)]">1,354 tok/s &middot; JSON workload</span>
+          </div>
+          <div class="h-4 w-full rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden" role="img" aria-label="Historical peak: 1354 tokens per second aggregate">
+            <div class="h-full rounded-full" style="width:97%; background:#a78bfa"></div>
+          </div>
+        </div>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <b>Takeaways:</b> prefix pre-warm is the whole game &mdash; it turned 138 tok/s cold-parallel into 1,034&ndash;1,202 tok/s aggregate (7.5&times;+), with pre-warm costing only 0.08&ndash;0.33 s. Structured JSON output is a <i>reliability</i> win, not a speed win: all 4 JSON items returned valid, parseable results (<code>finish_reason: stop</code>) at the same speed class. Today's runs cleared 1,000 tok/s aggregate <i>while the orchestrator chat itself occupied one slot</i> &mdash; a dedicated 4-worker fan-out is the path to the 1,354 peak.
+      </p>
+    </section>
+
+    <!-- ==================== 3. CLOUD FRONTIER VS. LOCAL TRON PANEL ==================== -->
+    <section id="sec-cloud" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4 sm:space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <span>☁️</span> Cloud Frontier (Claude, GPT-6 Luna &amp; Grok) vs. Local TRON
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Every cloud speed verified from independent 2026 benchmarks (Artificial Analysis, ProviderBench, OpenRouter, Anthropic Fast Mode).
+          </p>
+        </div>
+        <span class="rounded-full border border-cyan-500/35 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-400">
+          Verified Sources &middot; 2026 Benchmarks
+        </span>
+      </div>
+
+      <div id="cloudCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+      <!-- Hybrid Architecture Bar -->
+      <div class="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+        <div class="space-y-1">
+          <div class="font-bold text-cyan-400 text-sm">TheGrid Hybrid Harness Formula</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            <b class="text-[var(--foreground)]">Frontier Architect (Claude Fable / Opus):</b> specs, hard root-cause debugging, final diff sign-off &rarr;
+            <b class="text-[var(--foreground)]">Local TRON (4-Slot Swarm &amp; MCP):</b> repo mapping, JSON extraction, parallel implementation, test loops, uncensored red-teaming at 3&times;&ndash;14&times; cloud speed.
+          </p>
+        </div>
+        <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-3 shrink-0 num">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 sm:px-3 py-2 text-center">
+            <div class="text-emerald-400 font-bold text-sm">$0</div>
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Worker Cost</div>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 sm:px-3 py-2 text-center">
+            <div class="text-cyan-400 font-bold text-sm">0.15s</div>
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Local TTFT</div>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 sm:px-3 py-2 text-center">
+            <div class="text-violet-400 font-bold text-sm">4&times; Slots</div>
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Worktrees</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. HEAD-TO-HEAD VERSUS COMPARATOR ==================== -->
+    <section id="sec-versus" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4 sm:space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <span>⚔️</span> Head-to-Head Showdown (Local or Cloud)
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Pit any local engine against another local engine or Cloud Claude Fable, Opus, Sonnet, Haiku, GPT-6 Luna, or Grok 4.7.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+          <select id="vsA" aria-label="First model to compare" class="w-full sm:w-auto rounded-xl sm:rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-base md:text-xs font-semibold text-[var(--foreground)] cursor-pointer"></select>
+          <span class="text-xs font-bold text-center text-[var(--muted-foreground)] px-1">VS</span>
+          <select id="vsB" aria-label="Second model to compare" class="w-full sm:w-auto rounded-xl sm:rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-base md:text-xs font-semibold text-[var(--foreground)] cursor-pointer"></select>
+        </div>
+      </div>
+
+      <div id="vsContainer" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
+    </section>
+
+    <!-- ==================== 5. FULL INTERACTIVE COMPARISON MATRIX ==================== -->
+    <section id="sec-matrix" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <span>📊</span> Full Local + Cloud Speed Matrix
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Filter and sort across all Local RTX 5090 engines and Cloud Frontier APIs.
+          </p>
+        </div>
+        <div id="tableFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0 md:flex-wrap">
+          <button data-filter="all_with_cloud" class="filter-btn shrink-0 rounded-xl md:rounded-lg border px-3 min-h-[40px] md:min-h-0 md:py-1.5 text-xs font-semibold transition cursor-pointer">All (15)</button>
+          <button data-filter="local" class="filter-btn shrink-0 rounded-xl md:rounded-lg border px-3 min-h-[40px] md:min-h-0 md:py-1.5 text-xs font-semibold transition cursor-pointer">Local 5090 (7)</button>
+          <button data-filter="cloud" class="filter-btn shrink-0 rounded-xl md:rounded-lg border px-3 min-h-[40px] md:min-h-0 md:py-1.5 text-xs font-semibold transition cursor-pointer">☁️ Cloud (8)</button>
+          <button data-filter="measured" class="filter-btn shrink-0 rounded-xl md:rounded-lg border px-3 min-h-[40px] md:min-h-0 md:py-1.5 text-xs font-semibold transition cursor-pointer">Measured</button>
+          <button data-filter="uncensored" class="filter-btn shrink-0 rounded-xl md:rounded-lg border px-3 min-h-[40px] md:min-h-0 md:py-1.5 text-xs font-semibold transition cursor-pointer">Uncensored</button>
+        </div>
+      </div>
+
+      <!-- Mobile Sort Selector + Native Card List (Zero Horizontal Scroll) -->
+      <div class="md:hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="mobileSort" class="text-xs font-semibold text-[var(--muted-foreground)] shrink-0">Sort by:</label>
+          <select id="mobileSort" class="flex-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 min-h-[44px] text-base font-semibold text-[var(--foreground)] cursor-pointer">
+            <option value="codeTps:-1">Code Decode (Fastest)</option>
+            <option value="jsonTps:-1">JSON Peak (Fastest)</option>
+            <option value="batchTps:-1">4-Slot / Parallel (Fastest)</option>
+            <option value="ttftSec:1">TTFT Latency (Lowest)</option>
+            <option value="vramGb:1">VRAM Usage (Lowest)</option>
+          </select>
+        </div>
+        <div id="matrixMobileCards" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Desktop Sortable Table -->
+      <div class="hidden md:block overflow-x-auto rounded-xl border border-[var(--border)]">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">
+              <th class="py-3 px-3.5 font-semibold">Engine / Model</th>
+              <th class="py-3 px-3 font-semibold">Details / Verified Source</th>
+              <th class="py-3 px-3 font-semibold">Host</th>
+              <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="codeTps">Code Decode &#8693;</th>
+              <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="jsonTps">JSON Peak &#8693;</th>
+              <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="batchTps">4-Slot / Batch &#8693;</th>
+              <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="ttftSec">TTFT &#8693;</th>
+              <th class="py-3 px-3 font-semibold cursor-pointer hover:text-cyan-400 select-none" data-sort="vramGb">VRAM / Cost &#8693;</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <b>Verified Sources (Dec 2026):</b> Live TheGrid logs (Strata <code>0.1.70</code>, Ignis <code>v0.11.3</code>, TRON / Basalt <code>v0.7.2</code> @ <code>2800 / 32002 MHz</code>, 49&deg;C); Claude Fable 5.2 (<code>65&ndash;74 tok/s</code> std, <code>1.37s</code> median TTFT via ProviderBench; <code>~216 tok/s</code> Fast Mode via NeuralTrust); Claude Opus 5.5 (<code>60&ndash;95 tok/s</code> std, up to <code>2.5&times;</code> Fast Mode via Artificial Analysis &amp; Anthropic Docs); Claude Sonnet 5.5 (<code>86&ndash;106 tok/s</code>, <code>1.0&ndash;1.2s</code> TTFT via Artificial Analysis); Claude Haiku 5.5 (<code>150&ndash;160+ tok/s</code>, <code>1.1&ndash;1.2s</code> TTFT via Artificial Analysis); GPT-6 Luna (<code>96&ndash;128 tok/s</code> p50, up to <code>157 tok/s</code> peak, <code>1.02&ndash;1.32s</code> p50 latency via Artificial Analysis &amp; OpenRouter); Grok 4.7 (<code>82&ndash;87 tok/s</code> decode, <code>11&ndash;14s</code> Time-to-First-Answer-Token incl. reasoning via Artificial Analysis).
+      </p>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-2">
+      TheGrid RTX 5090 &middot; TRON Benchmark Visualizer &middot; Administrated by <span class="font-semibold text-[var(--foreground)]">Brett Yandell</span>
+    </footer>
+
+  </div>
+
+  <script>
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const root = document.documentElement;
+      const isLight = root.classList.toggle('light');
+      document.getElementById('btnTheme').textContent = isLight ? '🌙 Dark Mode' : '☀ Light Mode';
+    });
+
+    const BRAND_LOGOS = {
+      claude: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" aria-label="Claude"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"/></svg>`,
+      openai: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" aria-label="OpenAI"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z" fill="#10A37F" fill-rule="evenodd"/></svg>`,
+      grok: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" aria-label="Grok xAI"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815" fill="currentColor" fill-rule="evenodd"/></svg>`,
+      ollama: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" aria-label="Ollama"><path d="M7.905 1.09c.216.085.411.225.588.41.295.306.544.744.734 1.263.191.522.315 1.1.362 1.68a5.054 5.054 0 012.049-.636l.051-.004c.87-.07 1.73.087 2.48.474.101.053.2.11.297.17.05-.569.172-1.134.36-1.644.19-.52.439-.957.733-1.264a1.67 1.67 0 01.589-.41c.257-.1.53-.118.796-.042.401.114.745.368 1.016.737.248.337.434.769.561 1.287.23.934.27 2.163.115 3.645l.053.04.026.019c.757.576 1.284 1.397 1.563 2.35.435 1.487.216 3.155-.534 4.088l-.018.021.002.003c.417.762.67 1.567.724 2.4l.002.03c.064 1.065-.2 2.137-.814 3.19l-.007.01.01.024c.472 1.157.62 2.322.438 3.486l-.006.039a.651.651 0 01-.747.536.648.648 0 01-.54-.742c.167-1.033.01-2.069-.48-3.123a.643.643 0 01.04-.617l.004-.006c.604-.924.854-1.83.8-2.72-.046-.779-.325-1.544-.8-2.273a.644.644 0 01.18-.886l.009-.006c.243-.159.467-.565.58-1.12a4.229 4.229 0 00-.095-1.974c-.205-.7-.58-1.284-1.105-1.683-.595-.454-1.383-.673-2.38-.61a.653.653 0 01-.632-.371c-.314-.665-.772-1.141-1.343-1.436a3.288 3.288 0 00-1.772-.332c-1.245.099-2.343.801-2.67 1.686a.652.652 0 01-.61.425c-1.067.002-1.893.252-2.497.703-.522.39-.878.935-1.066 1.588a4.07 4.07 0 00-.068 1.886c.112.558.331 1.02.582 1.269l.008.007c.212.207.257.53.109.785-.36.622-.629 1.549-.673 2.44-.05 1.018.186 1.902.719 2.536l.016.019a.643.643 0 01.095.69c-.576 1.236-.753 2.252-.562 3.052a.652.652 0 01-1.269.298c-.243-1.018-.078-2.184.473-3.498l.014-.035-.008-.012a4.339 4.339 0 01-.598-1.309l-.005-.019a5.764 5.764 0 01-.177-1.785c.044-.91.278-1.842.622-2.59l.012-.026-.002-.002c-.293-.418-.51-.953-.63-1.545l-.005-.024a5.352 5.352 0 01.093-2.49c.262-.915.777-1.701 1.536-2.269.06-.045.123-.09.186-.132-.159-1.493-.119-2.73.112-3.67.127-.518.314-.95.562-1.287.27-.368.614-.622 1.015-.737.266-.076.54-.059.797.042zm4.116 9.09c.936 0 1.8.313 2.446.855.63.527 1.005 1.235 1.005 1.94 0 .888-.406 1.58-1.133 2.022-.62.375-1.451.557-2.403.557-1.009 0-1.871-.259-2.493-.734-.617-.47-.963-1.13-.963-1.845 0-.707.398-1.417 1.056-1.946.668-.537 1.55-.849 2.485-.849zm0 .896a3.07 3.07 0 00-1.916.65c-.461.37-.722.835-.722 1.25 0 .428.21.829.61 1.134.455.347 1.124.548 1.943.548.799 0 1.473-.147 1.932-.426.463-.28.7-.686.7-1.257 0-.423-.246-.89-.683-1.256-.484-.405-1.14-.643-1.864-.643zm.662 1.21l.004.004c.12.151.095.37-.056.49l-.292.23v.446a.375.375 0 01-.376.373.375.375 0 01-.376-.373v-.46l-.271-.218a.347.347 0 01-.052-.49.353.353 0 01.494-.051l.215.172.22-.174a.353.353 0 01.49.051zm-5.04-1.919c.478 0 .867.39.867.871a.87.87 0 01-.868.871.87.87 0 01-.867-.87.87.87 0 01.867-.872zm8.706 0c.48 0 .868.39.868.871a.87.87 0 01-.868.871.87.87 0 01-.867-.87.87.87 0 01.867-.872zM7.44 2.3l-.003.002a.659.659 0 00-.285.238l-.005.006c-.138.189-.258.467-.348.832-.17.692-.216 1.631-.124 2.782.43-.128.899-.208 1.404-.237l.01-.001.019-.034c.046-.082.095-.161.148-.239.123-.771.022-1.692-.253-2.444-.134-.364-.297-.65-.453-.813a.628.628 0 00-.107-.09L7.44 2.3zm9.174.04l-.002.001a.628.628 0 00-.107.09c-.156.163-.32.45-.453.814-.29.794-.387 1.776-.23 2.572l.058.097.008.014h.03a5.184 5.184 0 011.466.212c.086-1.124.038-2.043-.128-2.722-.09-.365-.21-.643-.349-.832l-.004-.006a.659.659 0 00-.285-.239h-.004z" fill="currentColor" fill-rule="evenodd"/></svg>`,
+      vllm: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" aria-label="vLLM"><path d="M0 4.973h9.324V23L0 4.973z" fill="#FDB515"/><path d="M13.986 4.351L22.378 0l-6.216 23H9.324l4.662-18.649z" fill="#30A2FF"/></svg>`,
+      llamacpp: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="llama.cpp"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
+      strata: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Strata"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+      sglang: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="SGLang"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+      ignis: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Ignis"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2.5-5-3-8.5 2.5 2 5 5.5 5 10a8 8 0 1 1-16 0c0-4 2.5-7.5 8-10z"/></svg>`,
+      basalt: (cls) => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" aria-label="TRON Basalt"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><circle cx="12" cy="12" r="3.5" stroke="#ffffff" stroke-width="1.6"/></svg>`
+    };
+
+    function getBrandKey(e) {
+      if (e.id.startsWith('claude')) return 'claude';
+      if (e.id.startsWith('gpt')) return 'openai';
+      if (e.id.startsWith('grok')) return 'grok';
+      return BRAND_LOGOS[e.id] ? e.id : 'basalt';
+    }
+
+    function renderBrandLogo(e, cls = 'w-4 h-4', onDark = false) {
+      const key = getBrandKey(e);
+      let colorStyle = '';
+      if (key === 'ollama') colorStyle = onDark ? 'style="color:#f1f5f9"' : 'style="color:var(--foreground)"';
+      if (key === 'grok') colorStyle = onDark ? 'style="color:#f8fafc"' : 'style="color:var(--foreground)"';
+      return `<span class="inline-flex items-center justify-center shrink-0" ${colorStyle}>${BRAND_LOGOS[key](cls)}</span>`;
+    }
+
+    const LOCAL_ENGINES = [
+      {
+        id: 'ollama', isCloud: false, era: 'Era 1', name: 'Ollama', subtitle: 'GGUF · No Speculation',
+        color: '#94a3b8', badgeBg: 'rgba(148,163,184,0.16)', model: 'Qwen4-35B-A3B Q4 (GGUF)',
+        precision: '4-bit GGUF', os: 'Windows / Linux', nativeWindows: true, measuredOnGrid: false,
+        uncensored: true, uncensoredLabel: 'Either',
+        codeTps: 135, codeRange: '~100–170 tok/s', jsonTps: 160, jsonRange: '~150–170 tok/s',
+        batchTps: 240, batchRange: 'Limited (~240)', prefillTps: 4000, prefillRange: '~3K–5K tok/s',
+        ttftSec: 0.45, vramGb: 26.0, vramModelGb: 21.0, vramKvGb: 5.0, ramNote: '~12 GiB host RAM',
+        context: '32K–128K', api: 'OpenAI / Ollama',
+        verdict: 'Great one-click starter, but leaves ~80% of an RTX 5090 on the table.',
+        pros: ['Zero-friction model pulls & easy desktop onboarding', 'Broad GGUF compatibility across older GPUs'],
+        bottleneck: 'No native Blackwell FP4 Tensor Core kernels, no MTP/DFlash2 drafting, and local Ollama v0.40.16 failed to boot Qwen4 cleanly on Windows.',
+        icon: BRAND_LOGOS.ollama('w-5 h-5')
+      },
+      {
+        id: 'llamacpp', isCloud: false, era: 'Era 2', name: 'llama.cpp', subtitle: 'GGUF + MTP Drafting',
+        color: '#f59e0b', badgeBg: 'rgba(245,158,11,0.16)', model: 'Qwen4-35B-A3B Q4 / UD-GGUF',
+        precision: '4–5 bpw GGUF', os: 'Windows / Linux', nativeWindows: true, measuredOnGrid: false,
+        uncensored: true, uncensoredLabel: 'Either',
+        codeTps: 215, codeRange: '169–254 tok/s', jsonTps: 254, jsonRange: '~250 tok/s',
+        batchTps: 500, batchRange: '~400–600 tok/s', prefillTps: 5000, prefillRange: '~4K–6K tok/s',
+        ttftSec: 0.35, vramGb: 26.5, vramModelGb: 20.5, vramKvGb: 6.0, ramNote: '~14 GiB host RAM',
+        context: '128K', api: 'OpenAI + Anthropic*',
+        verdict: 'Reliable C++ workhorse, but software GGUF dequantization caps Blackwell prefill & decode.',
+        pros: ['Rock-solid ecosystem & widest quant catalog (UD-GGUF)', 'Supports MTP drafting (--spec-type draft-mtp) & CPU PLE offload'],
+        bottleneck: 'Cannot use Blackwell native mxf4nvf4 FP4 Tensor Cores; Claude Code default effort=medium throws HTTP 500 on raw Qwen4 Jinja templates.',
+        icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>'
+      },
+      {
+        id: 'strata', isCloud: false, era: 'Era 3', name: 'Strata', subtitle: 'Looped Flash-Next · Measured',
+        color: '#a855f7', badgeBg: 'rgba(168,85,247,0.16)', model: 'Looped Qwen3.8-Flash-Next IQ3_S (125B A6B)',
+        precision: 'IQ3_S (3.3 bpw) + T=2', os: 'Windows (Custom sm_120)', nativeWindows: true, measuredOnGrid: true,
+        uncensored: true, uncensoredLabel: 'Yes (Abliterated)',
+        codeTps: 141.4, codeRange: '141.4 avg (101–185)', jsonTps: 184.6, jsonRange: '184.6 peak',
+        batchTps: 260, batchRange: 'Single-focus (~260)', prefillTps: 3415, prefillRange: '3,256–3,415 tok/s',
+        ttftSec: 0.62, vramGb: 30.5, vramModelGb: 26.5, vramKvGb: 4.0, ramNote: '~76 GiB locked RAM',
+        context: '262K', api: 'OpenAI',
+        verdict: 'Huge 125B A6B looped reasoning model — ran smoothly after fixing WDDM vram_elastic, but heavy on RAM & prefill.',
+        pros: ['Measured live on TheGrid at 141.4 tok/s avg after fixing 10x WDDM paging bug', 'Full 262K context, vision support, and deep T=2 recurrent-depth reasoning'],
+        bottleneck: 'Required ~76 GiB locked RAM + 30.5 GiB VRAM (35–50s RAM reclamation wait on restart) and 3.4K tok/s prefill — 10.8x slower prefill than Basalt NVFP4.',
+        icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
+      },
+      {
+        id: 'vllm', isCloud: false, era: 'Era 4', name: 'vLLM', subtitle: 'Linux NVFP4 + MTP',
+        color: '#3b82f6', badgeBg: 'rgba(59,130,246,0.16)', model: 'Qwen4-35B-A3B NVFP4',
+        precision: 'NVFP4 (4.5 bpw)', os: 'Linux / WSL2 Only', nativeWindows: false, measuredOnGrid: false,
+        uncensored: true, uncensoredLabel: 'Either',
+        codeTps: 215, codeRange: '205–225 tok/s (MTP)', jsonTps: 260, jsonRange: '~240–280 tok/s',
+        batchTps: 850, batchRange: 'High batch (~850+)', prefillTps: 18000, prefillRange: '~15K–20K tok/s',
+        ttftSec: 0.25, vramGb: 28.5, vramModelGb: 22.5, vramKvGb: 6.0, ramNote: 'WSL2 VM overhead',
+        context: '64K–128K', api: 'OpenAI',
+        verdict: 'Datacenter throughput king for multi-user Linux clusters, but Python overhead holds back single-user speed.',
+        pros: ['True Blackwell FP4 kernels & mature continuous batching', 'Great multi-tenant server tooling for cloud GPU boxes'],
+        bottleneck: 'No native Windows build (WSL2 adds Hyper-V + WDDM overhead); single-user MTP decode (~215 tok/s) is ~2.7x slower than Basalt.',
+        icon: BRAND_LOGOS.vllm('w-5 h-5')
+      },
+      {
+        id: 'sglang', isCloud: false, era: 'Era 5', name: 'SGLang', subtitle: 'Linux NVFP4 + DFlash2',
+        color: '#ec4899', badgeBg: 'rgba(236,72,153,0.16)', model: 'Qwen4-35B-A3B NVFP4 + DFlash2',
+        precision: 'NVFP4 (4.5 bpw)', os: 'Linux / WSL2 Only', nativeWindows: false, measuredOnGrid: false,
+        uncensored: true, uncensoredLabel: 'Either',
+        codeTps: 420, codeRange: '290–556 tok/s (DF2)', jsonTps: 560, jsonRange: '~550–600 tok/s',
+        batchTps: 950, batchRange: 'High batch (~950+)', prefillTps: 22000, prefillRange: '~18K–25K tok/s',
+        ttftSec: 0.22, vramGb: 29.0, vramModelGb: 23.0, vramKvGb: 6.0, ramNote: 'WSL2 VM overhead',
+        context: '64K–128K', api: 'OpenAI',
+        verdict: 'Fastest Python serving stack with RadixAttention + DFlash2 bursts, yet still Linux-only and behind Basalt.',
+        pros: ['RadixAttention prefix caching + RadixArk DFlash2 block-diffusion drafting', 'Strong math/code burst decode up to 556 tok/s on Linux'],
+        bottleneck: 'Requires Linux/WSL2 on TheGrid, higher VRAM footprint leaving smaller single-GPU KV budget, and still trails Basalt on both decode and prefill.',
+        icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>'
+      },
+      {
+        id: 'ignis', isCloud: false, era: 'Era 6', name: 'Ignis v0.11.3', subtitle: 'Trellis 3 bpw · Measured',
+        color: '#f97316', badgeBg: 'rgba(249,115,22,0.16)', model: 'Qwen4-35B-A3B Trellis 3 bpw',
+        precision: '3.0 bpw Trellis', os: 'Native Windows', nativeWindows: true, measuredOnGrid: true,
+        uncensored: false, uncensoredLabel: 'Censored Only',
+        codeTps: 384, codeRange: '384 tok/s (measured)', jsonTps: 430, jsonRange: '~430 tok/s est.',
+        batchTps: 420, batchRange: 'Single-slot (~420)', prefillTps: 12000, prefillRange: '~12K tok/s est.',
+        ttftSec: 0.25, vramGb: 30.8, vramModelGb: 26.8, vramKvGb: 4.0, ramNote: 'Low RAM',
+        context: 'Limited by 1.2 GiB free', api: 'OpenAI',
+        verdict: 'Snappy native Windows jump to 384 tok/s — but censored-only, lower 3 bpw precision, and pinned at 30.8/32 GiB VRAM.',
+        pros: ['Single-file native Windows binary with zero setup friction', '2.7x faster decode than Strata Flash-Next (384 vs 141 tok/s)'],
+        bottleneck: 'No uncensored Qwen4-35B-A3B Ignis artifact exists; aggressive 3 bpw quantization hurts precision vs NVFP4, and 30.8 GiB VRAM left only 1.2 GiB headroom.',
+        icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2.5-5-3-8.5 2.5 2 5 5.5 5 10a8 8 0 1 1-16 0c0-4 2.5-7.5 8-10z"/></svg>'
+      },
+      {
+        id: 'basalt', isCloud: false, era: 'Era 7 · APEX', name: 'Basalt v0.7.2 (TRON)', subtitle: 'NVFP4 + MTP + 5090 OC · Live',
+        color: '#06b6d4', badgeBg: 'rgba(6,182,212,0.18)', model: 'SC117 Abliterated Qwen4-35B-A3B NVFP4',
+        precision: '4.5 bpw NVFP4 + dense_i8', os: 'Native Windows (C: Gen 4)', nativeWindows: true, measuredOnGrid: true,
+        uncensored: true, uncensoredLabel: 'Yes (0% Refusal Think)',
+        codeTps: 591.5, codeRange: '551–592 tok/s (high)', jsonTps: 1001.9, jsonRange: '970–1,002 tok/s',
+        batchTps: 1354, batchRange: '1,354 peak · 1,034 JSON / 1,202 free-form re-verified 12/10', prefillTps: 36994, prefillRange: '30,952–36,994 tok/s (0.6s)',
+        ttftSec: 0.15, vramGb: 23.6, vramModelGb: 19.4, vramKvGb: 4.2, ramNote: '10.7G PLE + 32G Cache + 4G Prefault',
+        context: '262K (1M KV Ceiling)', api: 'OpenAI + Anthropic Native',
+        verdict: 'Top ~1–2% single-RTX-5090 rig worldwide: native Blackwell FP4, 4-slot git worktree swarm, 49°C, bit-exact.',
+        pros: [
+          '10,240/10,240 experts resident in VRAM with 6.1–8.5 GiB free headroom at 49°C',
+          '4-slot parallel aggregate hits 1,069 tok/s coding / 1,354 tok/s JSON + 36,994 tok/s prefill',
+          'Native Anthropic /v1/messages + x-claude-code-session-id + TRON v1.1.1 4-worktree swarm (15.1s for 4 modules)',
+          '4,115 MB/s cold load on Gen 4 TLC C:\\AI\\basalt + 100% bit-exact SHA-256 at 2800 / 32002 MHz OC'
+        ],
+        bottleneck: 'Hardware ceiling reached: single-thread CPU dispatch on Ryzen 9 3950X is now the only remaining limiter at 600–1,000+ tok/s.',
+        icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><circle cx="12" cy="12" r="3.5"/></svg>'
+      }
+    ];
+
+    const CLOUD_MODELS = [
+      {
+        id: 'claude-fable', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Fable 5.2 (Std)',
+        color: '#c084fc', badgeBg: 'rgba(192,132,252,0.16)', model: 'Fable 5.2 · ProviderBench',
+        os: 'Anthropic Cloud', nativeWindows: false, measuredOnGrid: false, uncensored: false,
+        codeTps: 70, codeRange: '65–74 tok/s', jsonTps: 74, jsonRange: '~65–74 tok/s',
+        batchTps: 280, batchRange: '4× req (~280)', prefillTps: 14000, prefillRange: '~10K–18K tok/s',
+        ttftSec: 1.37, ttftNote: '1.37s median (4s+ high effort)', vramGb: 0, costLabel: 'Frontier Tier',
+        source: 'ProviderBench / Artificial Analysis 2026',
+        role: 'Ultra-flagship reasoning model — deliberate 65–74 tok/s stream; TRON is 8.5–13.5× faster for worker loops.'
+      },
+      {
+        id: 'claude-fable-fast', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Fable 5.2 (/fast)',
+        color: '#e879f9', badgeBg: 'rgba(232,121,249,0.16)', model: 'Fable 5.2 Fast · NeuralTrust',
+        os: 'Anthropic Cloud', nativeWindows: false, measuredOnGrid: false, uncensored: false,
+        codeTps: 216, codeRange: 'up to 216 tok/s', jsonTps: 216, jsonRange: 'up to 216 tok/s',
+        batchTps: 864, batchRange: '4× req (~864, $$$)', prefillTps: 16000, prefillRange: '~12K–20K tok/s',
+        ttftSec: 1.37, ttftNote: '1.37s median TTFT', vramGb: 0, costLabel: 'Premium Fast Tier',
+        source: 'NeuralTrust / Anthropic Fast Mode 2026',
+        role: 'Fast-tier Fable hits ~216 tok/s — TRON still beats it 2.7× on coding & 4.6× on JSON for $0.'
+      },
+      {
+        id: 'claude-opus', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Opus 5.5 (Std)',
+        color: '#d97706', badgeBg: 'rgba(217,119,6,0.16)', model: 'Opus 5.5 · Artificial Analysis',
+        os: 'Anthropic Cloud', nativeWindows: false, measuredOnGrid: false, uncensored: false,
+        codeTps: 78, codeRange: '60–95 tok/s', jsonTps: 90, jsonRange: '~70–95 tok/s',
+        batchTps: 312, batchRange: '4× req (~312)', prefillTps: 14000, prefillRange: '~10K–18K tok/s',
+        ttftSec: 1.8, ttftNote: '1.15–3s+ (effort dependent)', vramGb: 0, costLabel: 'High Quota / Sub',
+        source: 'Artificial Analysis 2026',
+        role: 'Architect & Final Reviewer — top coding judgment, 7.6–11× slower decode than local TRON.'
+      },
+      {
+        id: 'claude-opus-fast', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Opus 5.5 (/fast)',
+        color: '#fbbf24', badgeBg: 'rgba(251,191,36,0.16)', model: 'Opus 2.5× Fast · Anthropic Docs',
+        os: 'Anthropic Cloud', nativeWindows: false, measuredOnGrid: false, uncensored: false,
+        codeTps: 195, codeRange: '150–230 tok/s', jsonTps: 215, jsonRange: '~180–230 tok/s',
+        batchTps: 780, batchRange: '4× req (~780, $$$)', prefillTps: 15000, prefillRange: '~12K–18K tok/s',
+        ttftSec: 1.5, ttftNote: 'TTFT unchanged by /fast', vramGb: 0, costLabel: 'Premium Pricing',
+        source: 'Anthropic Fast Mode Docs (2.5× OTPS)',
+        role: '2.5× faster Opus output at premium pricing — still 3× slower on coding and 4.7× slower on JSON than TRON.'
+      },
+      {
+        id: 'claude-sonnet', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Sonnet 5.5',
+        color: '#ea580c', badgeBg: 'rgba(234,88,12,0.16)', model: 'Sonnet 5.5 · Artificial Analysis',
+        os: 'Anthropic Cloud', nativeWindows: false, measuredOnGrid: false, uncensored: false,
+        codeTps: 96, codeRange: '86–106 tok/s', jsonTps: 106, jsonRange: '~95–106 tok/s',
+        batchTps: 384, batchRange: '4× req (~384)', prefillTps: 18000, prefillRange: '~14K–22K tok/s',
+        ttftSec: 1.15, ttftNote: '1.0–1.2s TTFT', vramGb: 0, costLabel: 'Medium Quota',
+        source: 'Artificial Analysis 2026',
+        role: 'Balanced cloud workhorse — TRON delivers 6.2× faster coding & 9.5× faster JSON locally.'
+      },
+      {
+        id: 'claude-haiku', isCloud: true, provider: 'Anthropic Cloud', name: 'Claude Haiku 5.5',
+        color: '#f43f5e', badgeBg: 'rgba(244,63,94,0.16)', model: 'Haiku 5.5 · Artificial Analysis',
+        os: 'Anthropic Cloud', nativeWindows: false, measuredOnGrid: false, uncensored: false,
+        codeTps: 158, codeRange: '150–160+ tok/s', jsonTps: 162, jsonRange: '~155–165 tok/s',
+        batchTps: 632, batchRange: '4× req (~632)', prefillTps: 22000, prefillRange: '~18K–26K tok/s',
+        ttftSec: 1.15, ttftNote: '1.1–1.2s TTFT', vramGb: 0, costLabel: 'Low Cost API',
+        source: 'Artificial Analysis 2026',
+        role: 'Cloud subagent tier — TRON replaces it locally at 3.7–6.2× speed with 7.7× lower TTFT for $0.'
+      },
+      {
+        id: 'gpt6-luna', isCloud: true, provider: 'OpenAI Cloud', name: 'GPT-6 Luna',
+        color: '#10b981', badgeBg: 'rgba(16,185,129,0.16)', model: 'GPT-6 Luna · AA & OpenRouter',
+        os: 'OpenAI Cloud', nativeWindows: false, measuredOnGrid: false, uncensored: false,
+        codeTps: 128, codeRange: '96–128 p50 (157 pk)', jsonTps: 157, jsonRange: 'up to 157 tok/s',
+        batchTps: 512, batchRange: '4× req (~512)', prefillTps: 25000, prefillRange: '~20K–30K tok/s',
+        ttftSec: 1.15, ttftNote: '1.02–1.32s p50 latency', vramGb: 0, costLabel: '$0.10/$0.50 / 1M',
+        source: 'Artificial Analysis & OpenRouter 2026',
+        role: 'OpenAI fast/budget 1.05M-ctx tier ($0.10/$0.50 per 1M) — TRON is 4.6× faster coding & 6.4× faster JSON.'
+      },
+      {
+        id: 'grok-47', isCloud: true, provider: 'xAI Cloud', name: 'Grok 4.7',
+        color: '#38bdf8', badgeBg: 'rgba(56,189,248,0.16)', model: 'Grok 4.7 · Artificial Analysis',
+        os: 'xAI Cloud', nativeWindows: false, measuredOnGrid: false, uncensored: false,
+        codeTps: 85, codeRange: '82–87 tok/s', jsonTps: 92, jsonRange: '~85–92 tok/s',
+        batchTps: 340, batchRange: '4× req (~340)', prefillTps: 16000, prefillRange: '~12K–20K tok/s',
+        ttftSec: 1.5, ttftNote: '11–14s to 1st answer (thinking)', vramGb: 0, costLabel: 'xAI API / Sub',
+        source: 'Artificial Analysis 2026 (xhigh 85–87 t/s)',
+        role: 'Deep-reasoning xAI flagship (82–87 tok/s stream, 11–14s to first answer); TRON is 7–11× faster.'
+      }
+    ];
+
+    const ALL_MODELS = [...LOCAL_ENGINES, ...CLOUD_MODELS];
+
+    const RACE_CONFIGS = {
+      code:    { label: 'Code / Chat (1-Slot)', key: 'codeTps',    targetTokens: 1200,  unit: 'tok',        desc: 'Target: generate 1,200 coding tokens (1:1 real-time seconds + verified TTFT handshake delay).' },
+      json:    { label: 'JSON Peak',            key: 'jsonTps',    targetTokens: 1500,  unit: 'tok',        desc: 'Target: generate 1,500 structured JSON tokens (1:1 real-time seconds + TTFT).' },
+      batch:   { label: '4-Slot Parallel',      key: 'batchTps',   targetTokens: 4800,  unit: 'tok',        desc: 'Target: generate 4,800 tokens across 4 concurrent workers (1:1 real-time + TTFT).' },
+      prefill: { label: '23K Cold Prefill',     key: 'prefillTps', targetTokens: 23003, unit: 'prompt tok', desc: 'Target: ingest a cold 23,003-token codebase prompt (1:1 real-time).' }
+    };
+
+    let selectedId = 'basalt';
+    let tourTimer = null;
+    let raceMode = 'code';
+    let includeCloudInRace = true;
+    let raceFrame = null;
+    let sortKey = 'codeTps';
+    let sortDir = -1;
+    let activeFilter = 'all_with_cloud';
+
+    function renderTimeline() {
+      const container = document.getElementById('timelineNodes');
+      const idx = LOCAL_ENGINES.findIndex(e => e.id === selectedId);
+      const safeIdx = idx >= 0 ? idx : LOCAL_ENGINES.length - 1;
+      const pct = (safeIdx / (LOCAL_ENGINES.length - 1)) * 100;
+      document.getElementById('timelineProgress').style.width = `${pct}%`;
+
+      container.innerHTML = LOCAL_ENGINES.map((e, i) => {
+        const active = e.id === LOCAL_ENGINES[safeIdx].id;
+        const passed = i <= safeIdx;
+        return `
+          <button data-era-id="${e.id}" aria-pressed="${active}" onclick="selectEngine('${e.id}')" class="group flex flex-col items-center text-center py-1 rounded-xl cursor-pointer">
+            <span class="text-xs font-semibold mb-1.5 ${active ? 'text-cyan-400' : 'text-[var(--muted-foreground)]'}">${e.era}</span>
+            <div class="relative flex items-center justify-center w-11 h-11 rounded-full border-2 transition-all duration-200 ${active ? 'scale-110 shadow-md' : 'hover:scale-105'}"
+                 style="border-color: ${passed ? e.color : 'var(--border)'}; background: ${active ? e.badgeBg : 'var(--card)'}; color: ${passed ? e.color : 'var(--muted-foreground)'};">
+              ${active ? `<span class="node-pulse absolute inset-0 rounded-full border-2" style="border-color:${e.color}"></span>` : ''}
+              ${e.icon}
+            </div>
+            <span class="mt-2 text-xs font-bold leading-tight ${active ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)] group-hover:text-[var(--foreground)]'}">${e.name}</span>
+            <span class="mt-0.5 text-xs num font-semibold" style="color:${e.color}">${Math.round(e.codeTps)} <span class="font-normal text-[var(--muted-foreground)]">t/s</span></span>
+          </button>
+        `;
+      }).join('');
+
+      const scroller = document.getElementById('timelineScroll');
+      const activeBtn = container.querySelector(`[data-era-id="${LOCAL_ENGINES[safeIdx].id}"]`);
+      if (scroller && activeBtn && scroller.scrollWidth > scroller.clientWidth) {
+        const targetLeft = activeBtn.offsetLeft - (scroller.clientWidth / 2) + (activeBtn.offsetWidth / 2);
+        scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      }
+
+      renderInspector(LOCAL_ENGINES[safeIdx]);
+    }
+
+    function renderInspector(e) {
+      const freeGb = Math.max(0, +(32 - e.vramGb).toFixed(1));
+      const modelPct = ((e.vramModelGb / 32) * 100).toFixed(1);
+      const kvPct = ((e.vramKvGb / 32) * 100).toFixed(1);
+      const freePct = ((freeGb / 32) * 100).toFixed(1);
+
+      const bars = [
+        { label: 'Code / Chat Decode (1-Slot)', val: e.codeRange,    pct: Math.min(100, (e.codeTps / 600) * 100) },
+        { label: 'Structured JSON Peak',        val: e.jsonRange,    pct: Math.min(100, (e.jsonTps / 1005) * 100) },
+        { label: '4-Slot / Parallel Aggregate', val: e.batchRange,   pct: Math.min(100, (e.batchTps / 1360) * 100) },
+        { label: 'Cold Prompt Prefill',         val: e.prefillRange, pct: Math.min(100, (e.prefillTps / 37000) * 100) }
+      ];
+
+      document.getElementById('eraInspector').innerHTML = `
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center border" style="background:${e.badgeBg}; border-color:${e.color}; color:${e.color}">
+                ${e.icon}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-lg font-bold">${e.name}</h3>
+                  <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" style="background:${e.badgeBg}; color:${e.color}">${e.era}</span>
+                  ${e.measuredOnGrid ? '<span class="rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold">Measured Live on TheGrid</span>' : '<span class="rounded-full bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] px-2.5 py-0.5 text-xs font-medium">RTX 5090 Reference</span>'}
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${e.model} &middot; ${e.precision}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1"><b>OS:</b> ${e.os}</span>
+            <span class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1"><b>Uncensored:</b> <span class="${e.uncensored ? 'text-emerald-400 font-semibold' : 'text-rose-400 font-semibold'}">${e.uncensoredLabel}</span></span>
+            <span class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1"><b>Context:</b> ${e.context}</span>
+            <span class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1"><b>API:</b> ${e.api}</span>
+          </div>
+
+          <p class="text-sm font-medium">${e.verdict}</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 space-y-1.5">
+              <div class="font-semibold text-emerald-400">Strengths</div>
+              <ul class="space-y-1 text-[var(--foreground)] list-disc list-inside">
+                ${e.pros.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-1.5">
+              <div class="font-semibold text-amber-400">${e.id === 'basalt' ? 'Remaining Ceiling' : 'Why We Upgraded'}</div>
+              <p class="text-[var(--foreground)] leading-relaxed">${e.bottleneck}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wide">Throughput Profile vs. 5090 Apex</div>
+            ${bars.map(b => `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">${b.label}</span>
+                  <span class="num font-semibold">${b.val}</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]">
+                  <div class="h-full rounded-full bar-fill" style="width:${b.pct.toFixed(1)}%; background:${e.color}"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">RTX 5090 VRAM Map (32.0 GiB)</span>
+              <span class="num font-bold" style="color:${freeGb < 2 ? '#f43f5e' : '#34d399'}">${freeGb} GiB free</span>
+            </div>
+            <div class="h-5 w-full rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-hidden flex">
+              <div class="h-full bar-fill" style="width:${modelPct}%; background:${e.color}" title="Weights / Experts: ${e.vramModelGb} GiB"></div>
+              <div class="h-full bar-fill opacity-55" style="width:${kvPct}%; background:${e.color}" title="KV / Buffers: ${e.vramKvGb} GiB"></div>
+              <div class="h-full bar-fill bg-emerald-500/20" style="width:${freePct}%" title="Free Headroom: ${freeGb} GiB"></div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+              <span>Weights: <b class="num text-[var(--foreground)]">${e.vramModelGb} GiB</b></span>
+              <span>KV/Buf: <b class="num text-[var(--foreground)]">${e.vramKvGb} GiB</b></span>
+              <span>Host: <b class="text-[var(--foreground)]">${e.ramNote}</b></span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectEngine(id) {
+      if (LOCAL_ENGINES.some(e => e.id === id)) {
+        selectedId = id;
+        renderTimeline();
+      }
+      renderMatrix();
+    }
+
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      stopTour();
+      const i = LOCAL_ENGINES.findIndex(e => e.id === selectedId);
+      selectEngine(LOCAL_ENGINES[(i - 1 + LOCAL_ENGINES.length) % LOCAL_ENGINES.length].id);
+    });
+    document.getElementById('btnNext').addEventListener('click', () => {
+      stopTour();
+      const i = LOCAL_ENGINES.findIndex(e => e.id === selectedId);
+      selectEngine(LOCAL_ENGINES[(i + 1) % LOCAL_ENGINES.length].id);
+    });
+    function stopTour() {
+      if (tourTimer) {
+        clearInterval(tourTimer);
+        tourTimer = null;
+        document.getElementById('btnTour').textContent = '▶ Auto-Tour';
+      }
+    }
+    document.getElementById('btnTour').addEventListener('click', () => {
+      if (tourTimer) { stopTour(); return; }
+      selectEngine(LOCAL_ENGINES[0].id);
+      document.getElementById('btnTour').textContent = '⏹ Stop Tour';
+      let step = 0;
+      tourTimer = setInterval(() => {
+        step++;
+        if (step >= LOCAL_ENGINES.length) { stopTour(); return; }
+        selectEngine(LOCAL_ENGINES[step].id);
+      }, 2400);
+    });
+
+    let sfxEnabled = false;
+    let audioCtx = null;
+
+    function playGridTone(type, place = 0) {
+      if (!sfxEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'launch') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.28);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'finish') {
+          const freqs = [880, 740, 622];
+          const base = freqs[place] || 523;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 1.5, now + 0.14);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        }
+      } catch (_) {}
+    }
+
+    function lightCycleSvg(color, id) {
+      const safeId = id.replace(/[^a-z0-9]/gi, '');
+      return `
+        <svg viewBox="0 0 56 26" width="40" height="19" style="overflow:visible; display:block" aria-hidden="true">
+          <defs>
+            <linearGradient id="beam-${safeId}" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="${color}" stop-opacity="0.85" />
+              <stop offset="55%" stop-color="${color}" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="${color}" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <!-- Forward laser headlight cone (flares while racing) -->
+          <polygon class="lc-beam" points="53,14.5 76,8 76,22.5 53,17.5" fill="url(#beam-${safeId})" />
+          <!-- Rear jetwall plasma emitter flare -->
+          <ellipse class="lc-spark" cx="4.5" cy="15" rx="4.5" ry="2.6" fill="#ffffff" />
+          <ellipse class="lc-spark" cx="5" cy="15" rx="6" ry="3.8" fill="${color}" opacity="0.55" />
+          <!-- Hubless rear wheel -->
+          <circle cx="11.5" cy="18.5" r="6.3" fill="#030712" stroke="#0b1324" stroke-width="2.4" />
+          <circle cx="11.5" cy="18.5" r="5.5" fill="none" stroke="${color}" stroke-width="1.9" />
+          <circle cx="11.5" cy="18.5" r="3.4" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.85" />
+          <!-- Hubless front wheel -->
+          <circle cx="44.5" cy="18.5" r="6.3" fill="#030712" stroke="#0b1324" stroke-width="2.4" />
+          <circle cx="44.5" cy="18.5" r="5.5" fill="none" stroke="${color}" stroke-width="1.9" />
+          <circle cx="44.5" cy="18.5" r="3.4" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.85" />
+          <!-- Lower chassis -->
+          <path d="M14 21 L41 21 L43.5 16.5 L12.5 16.5 Z" fill="#081122" stroke="${color}" stroke-width="0.7" opacity="0.9" />
+          <!-- Sleek aerodynamic Light Cycle canopy & fairing -->
+          <path d="M5 14.5 Q13.5 7 24.5 7 C32.5 7 38.5 9.8 46.5 11.2 L55.2 16 L51.5 18.8 L41 16.2 L14 16.2 Z"
+                fill="#0b162c" stroke="${color}" stroke-width="1.45" stroke-linejoin="round" />
+          <!-- Crouched rider visor + glowing spine circuit -->
+          <path d="M12.5 12 Q21 7.6 31.5 9.4" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" />
+          <path d="M31.5 9.4 L36.5 10.7" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" />
+          <!-- Side neon light bar -->
+          <path d="M5.5 15 L23 13.4 L48.5 15.2 L53.8 16.2" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M17 13.8 L46 15.1" fill="none" stroke="#ffffff" stroke-width="0.65" opacity="0.85" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    function getRaceParticipants() {
+      return includeCloudInRace ? ALL_MODELS : LOCAL_ENGINES;
+    }
+
+    function renderCloudToggle() {
+      const btn = document.getElementById('btnCloudToggle');
+      btn.setAttribute('aria-pressed', String(includeCloudInRace));
+      if (includeCloudInRace) {
+        btn.className = 'rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-400 px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-semibold hover:bg-amber-500/25 transition cursor-pointer';
+        btn.textContent = '☁️ Cloud: ON (8)';
+      } else {
+        btn.className = 'rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-semibold hover:border-cyan-500 transition cursor-pointer';
+        btn.textContent = '☁️ Cloud: OFF';
+      }
+    }
+
+    function renderRaceModeButtons() {
+      document.querySelectorAll('.race-mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === raceMode;
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = `race-mode-btn rounded-md px-2.5 min-h-[40px] md:min-h-0 md:py-1 text-xs font-semibold transition cursor-pointer ${
+          active ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+      document.getElementById('raceDesc').textContent = RACE_CONFIGS[raceMode].desc;
+    }
+
+    function renderRaceStatic() {
+      if (raceFrame) { cancelAnimationFrame(raceFrame); raceFrame = null; }
+      const cfg = RACE_CONFIGS[raceMode];
+      const pool = getRaceParticipants();
+      const sorted = [...pool].sort((a, b) => b[cfg.key] - a[cfg.key]);
+      const leaderVal = sorted[0][cfg.key];
+      const arena = document.getElementById('raceArena');
+      arena.classList.remove('lc-live');
+      arena.classList.add('lc-preview');
+      document.getElementById('raceClock').textContent = 'Grid Ready';
+      document.getElementById('racePodium').textContent = '';
+      document.getElementById('btnRace').textContent = '⚡ Launch Light Cycles';
+
+      document.getElementById('raceLanes').innerHTML = sorted.map((e, rank) => {
+        const val = e[cfg.key];
+        const ratio = (leaderVal / val).toFixed(1);
+        const pct = ((val / leaderVal) * 100).toFixed(1);
+        const ttft = raceMode === 'prefill' ? 0 : e.ttftSec;
+        const finishSec = (ttft + cfg.targetTokens / val).toFixed(2);
+        const shortName = e.id === 'basalt' ? 'TRON (Basalt v0.7.2)' : e.name;
+        const hostPill = e.isCloud
+          ? '<span class="hidden md:inline rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 text-[9px] font-bold tracking-wide shrink-0">CLOUD</span>'
+          : '<span class="hidden md:inline rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 px-1.5 py-0.5 text-[9px] font-bold tracking-wide shrink-0">5090</span>';
+        const rankColor = e.isCloud ? 'text-amber-400 md:text-slate-500' : (rank === 0 ? 'text-cyan-400' : 'text-cyan-400/80 md:text-slate-500');
+        return `
+          <div class="lc-lane lc-grid-row ${e.id === 'basalt' ? 'lc-apex' : ''} rounded-lg px-2 sm:px-2.5 py-1" style="--lc:${e.color}" data-lane="${e.id}" title="${e.name} — ${Math.round(val).toLocaleString()} tok/s (${rank === 0 ? 'Fastest' : ratio + '× slower'})">
+            <!-- Left: Rank + Official Brand Logo + Model Label + (Desktop Host Pill / Mobile Speed+Time) -->
+            <div class="flex items-center justify-between gap-1.5 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-5 text-right font-bold num text-[11px] shrink-0 ${rankColor}">#${rank + 1}</span>
+                ${renderBrandLogo(e, 'w-4 h-4', true)}
+                <span class="text-xs font-bold truncate ${e.id === 'basalt' ? 'text-cyan-300' : 'text-slate-100'}">${shortName}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 num">
+                ${hostPill}
+                <span class="md:hidden text-[11px] font-bold" style="color:${e.color}">${Math.round(val).toLocaleString()}</span>
+                <span class="md:hidden text-[10px] text-slate-500">&middot;</span>
+                <span class="md:hidden race-stat text-[11px] font-semibold text-slate-200 min-w-[46px] text-right">${finishSec}s</span>
+              </div>
+            </div>
+
+            <!-- Center: Illuminated Tron Light Cycle Grid Track -->
+            <div class="lc-track">
+              <div class="lc-markers">
+                <div class="lc-start-gate"></div>
+                <div class="lc-tick" style="left:25%"></div>
+                <div class="lc-tick" style="left:50%"></div>
+                <div class="lc-tick" style="left:75%"></div>
+                <div class="lc-finish-portal"></div>
+              </div>
+              <span class="lc-ignition-tag">TTFT…</span>
+              <div class="lc-runway">
+                <div class="lc-ribbon" data-ribbon="${e.id}" style="width:${pct}%"></div>
+                <div class="lc-cycle" data-cycle="${e.id}" style="left:${pct}%">
+                  ${lightCycleSvg(e.color, e.id)}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right (Desktop only — mobile shows inline on line 1 for 2-line compact fit) -->
+            <div class="hidden md:flex items-center justify-between gap-2 text-xs num pl-0.5">
+              <span class="font-bold shrink-0" style="color:${e.color}">${Math.round(val).toLocaleString()} <span class="text-[10px] font-normal text-slate-500">t/s</span></span>
+              <span class="race-stat text-[11px] font-semibold text-slate-300 text-right truncate">${finishSec}s</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startLiveRace() {
+      if (raceFrame) { cancelAnimationFrame(raceFrame); raceFrame = null; }
+      const cfg = RACE_CONFIGS[raceMode];
+      const sorted = [...getRaceParticipants()].sort((a, b) => b[cfg.key] - a[cfg.key]);
+      const arena = document.getElementById('raceArena');
+      arena.classList.remove('lc-preview');
+      arena.classList.add('lc-live');
+      document.getElementById('racePodium').textContent = '';
+      document.getElementById('btnRace').textContent = '⚡ Relaunch Cycles';
+      playGridTone('launch');
+
+      const racers = sorted.map(e => {
+        const lane = document.querySelector(`[data-lane="${e.id}"]`);
+        const ribbon = document.querySelector(`[data-ribbon="${e.id}"]`);
+        const cycle = document.querySelector(`[data-cycle="${e.id}"]`);
+        const stats = lane ? [...lane.querySelectorAll('.race-stat')] : [];
+        const ttft = raceMode === 'prefill' ? 0 : e.ttftSec;
+        if (lane) lane.classList.remove('lc-racing', 'lc-charging', 'lc-finished');
+        if (ribbon) ribbon.style.width = '0%';
+        if (cycle) cycle.style.left = '0%';
+        const initText = ttft > 0 ? `⚡ ${ttft.toFixed(2)}s` : `0 tok`;
+        stats.forEach(s => { s.textContent = initText; });
+        return { e, lane, ribbon, cycle, stats, speed: e[cfg.key], ttft };
+      });
+
+      const t0 = performance.now();
+      const medals = ['🥇', '🥈', '🥉'];
+      const finished = new Map();
+      const podiumList = [];
+
+      function tick(now) {
+        const elapsedSec = (now - t0) / 1000;
+        document.getElementById('raceClock').textContent = `Grid Clock: ${elapsedSec.toFixed(2)}s`;
+
+        let allDone = true;
+        racers.forEach(r => {
+          const activeSec = Math.max(0, elapsedSec - r.ttft);
+          const doneTok = Math.min(cfg.targetTokens, r.speed * activeSec);
+          const pct = (doneTok / cfg.targetTokens) * 100;
+
+          if (r.ribbon) r.ribbon.style.width = `${pct.toFixed(2)}%`;
+          if (r.cycle) r.cycle.style.left = `${pct.toFixed(2)}%`;
+
+          if (doneTok >= cfg.targetTokens) {
+            if (!finished.has(r.e.id)) {
+              const place = finished.size;
+              const exactSec = r.ttft + cfg.targetTokens / r.speed;
+              finished.set(r.e.id, { sec: exactSec, place });
+              if (r.lane) {
+                r.lane.classList.remove('lc-racing', 'lc-charging');
+                r.lane.classList.add('lc-finished');
+              }
+              if (place < 3) {
+                playGridTone('finish', place);
+                podiumList.push(`${medals[place]} ${r.e.name.replace(' (TRON)', '')} ${exactSec.toFixed(2)}s`);
+                document.getElementById('racePodium').textContent = podiumList.join('  ·  ');
+              }
+            }
+            const info = finished.get(r.e.id);
+            const medal = medals[info.place] || `#${info.place + 1}`;
+            const txt = `${medal} ${info.sec.toFixed(2)}s`;
+            r.stats.forEach(s => { s.textContent = txt; });
+          } else {
+            allDone = false;
+            if (activeSec <= 0 && r.ttft > 0) {
+              if (r.lane) {
+                r.lane.classList.add('lc-charging');
+                r.lane.classList.remove('lc-racing');
+              }
+              const txt = `TTFT ${(r.ttft - elapsedSec).toFixed(1)}s`;
+              r.stats.forEach(s => { s.textContent = txt; });
+            } else {
+              if (r.lane) {
+                r.lane.classList.remove('lc-charging');
+                r.lane.classList.add('lc-racing');
+              }
+              const txt = `${Math.round(doneTok).toLocaleString()} tok`;
+              r.stats.forEach(s => { s.textContent = txt; });
+            }
+          }
+        });
+
+        if (!allDone && elapsedSec < 22) {
+          raceFrame = requestAnimationFrame(tick);
+        } else {
+          raceFrame = null;
+          racers.forEach(r => {
+            if (r.lane) r.lane.classList.remove('lc-racing', 'lc-charging');
+            if (!finished.has(r.e.id)) {
+              const exactSec = r.ttft + cfg.targetTokens / r.speed;
+              const txt = `⏳ ${exactSec.toFixed(1)}s`;
+              r.stats.forEach(s => { s.textContent = txt; });
+            }
+          });
+        }
+      }
+      raceFrame = requestAnimationFrame(tick);
+    }
+
+    document.getElementById('btnSfx').addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('btnSfx');
+      btn.setAttribute('aria-pressed', String(sfxEnabled));
+      btn.textContent = sfxEnabled ? '🔊 Grid SFX' : '🔇 Grid SFX';
+      btn.className = sfxEnabled
+        ? 'rounded-xl border border-cyan-500/60 bg-cyan-500/15 px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-semibold text-cyan-400 transition cursor-pointer'
+        : 'rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 min-h-[44px] md:min-h-0 md:py-1.5 text-xs font-semibold text-[var(--muted-foreground)] hover:border-cyan-500/60 hover:text-cyan-400 transition cursor-pointer';
+      if (sfxEnabled) playGridTone('finish', 0);
+    });
+    document.getElementById('btnCloudToggle').addEventListener('click', () => {
+      includeCloudInRace = !includeCloudInRace;
+      renderCloudToggle();
+      renderRaceStatic();
+    });
+    document.querySelectorAll('.race-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        raceMode = btn.dataset.mode;
+        renderRaceModeButtons();
+        renderRaceStatic();
+      });
+    });
+    document.getElementById('btnRace').addEventListener('click', startLiveRace);
+
+    function renderCloudCards() {
+      const tron = LOCAL_ENGINES.find(e => e.id === 'basalt');
+      document.getElementById('cloudCards').innerHTML = CLOUD_MODELS.map(c => {
+        const codeMult = (tron.codeTps / c.codeTps).toFixed(1);
+        const jsonMult = (tron.jsonTps / c.jsonTps).toFixed(1);
+        const pct = Math.min(100, (c.codeTps / tron.codeTps) * 100).toFixed(1);
+        return `
+          <div class="card-hover rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    ${renderBrandLogo(c, 'w-5 h-5')}
+                    <h3 class="text-sm font-bold leading-tight">${c.name}</h3>
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${c.provider} &middot; ${c.costLabel}</div>
+                </div>
+                <span class="rounded-lg bg-cyan-500/15 border border-cyan-500/35 px-2 py-1 text-xs font-extrabold num text-cyan-400 shrink-0">
+                  TRON ${codeMult}&times;
+                </span>
+              </div>
+
+              <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Verified Speed</span>
+                  <span class="num font-semibold" style="color:${c.color}">${c.codeRange}</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${pct}%; background:${c.color}"></div>
+                </div>
+                <div class="text-[var(--muted-foreground)] pt-0.5 space-y-0.5">
+                  <div>TTFT: <b class="num text-[var(--foreground)]">${c.ttftNote}</b></div>
+                  <div>vs. TRON JSON: <b class="num text-cyan-400">${jsonMult}&times; faster</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-[var(--border)] pt-2 space-y-1 text-xs">
+              <p class="text-[var(--muted-foreground)] leading-relaxed">${c.role}</p>
+              <div class="text-[var(--muted-foreground)] opacity-80">Source: ${c.source}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function initVersus() {
+      const selA = document.getElementById('vsA');
+      const selB = document.getElementById('vsB');
+      const opts = `
+        <optgroup label="Local RTX 5090 Engines">
+          ${LOCAL_ENGINES.map(e => `<option value="${e.id}">${e.name}</option>`).join('')}
+        </optgroup>
+        <optgroup label="Cloud Frontier APIs (Verified 2026)">
+          ${CLOUD_MODELS.map(e => `<option value="${e.id}">☁️ ${e.name}</option>`).join('')}
+        </optgroup>
+      `;
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = 'basalt';
+      selB.value = 'claude-fable';
+      selA.addEventListener('change', renderVersus);
+      selB.addEventListener('change', renderVersus);
+      renderVersus();
+    }
+
+    function renderVersus() {
+      const a = ALL_MODELS.find(e => e.id === document.getElementById('vsA').value);
+      const b = ALL_MODELS.find(e => e.id === document.getElementById('vsB').value);
+
+      const fourthCard = (a.isCloud || b.isCloud)
+        ? {
+            title: 'Time-To-First-Token (TTFT)',
+            aVal: `${a.ttftSec.toFixed(2)}s`,
+            bVal: `${b.ttftSec.toFixed(2)}s`,
+            mult: b.ttftSec / a.ttftSec,
+            isTtft: true
+          }
+        : {
+            title: 'Free RTX 5090 VRAM',
+            aVal: `${(32 - a.vramGb).toFixed(1)} GiB free`,
+            bVal: `${(32 - b.vramGb).toFixed(1)} GiB free`,
+            deltaGb: (32 - a.vramGb) - (32 - b.vramGb)
+          };
+
+      const cards = [
+        { title: 'Code / Chat Decode',   aVal: `${Math.round(a.codeTps)} tok/s`,                 bVal: `${Math.round(b.codeTps)} tok/s`,                 mult: a.codeTps / b.codeTps },
+        { title: 'JSON Peak Decode',     aVal: `${Math.round(a.jsonTps).toLocaleString()} tok/s`, bVal: `${Math.round(b.jsonTps).toLocaleString()} tok/s`, mult: a.jsonTps / b.jsonTps },
+        { title: '4-Slot / 4× Parallel', aVal: `${Math.round(a.batchTps).toLocaleString()} tok/s`, bVal: `${Math.round(b.batchTps).toLocaleString()} tok/s`, mult: a.batchTps / b.batchTps },
+        fourthCard
+      ];
+
+      document.getElementById('vsContainer').innerHTML = cards.map(c => {
+        let badge = '';
+        if (c.deltaGb !== undefined) {
+          const sign = c.deltaGb >= 0 ? '+' : '';
+          const col = c.deltaGb >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          badge = `<span class="text-xl font-extrabold num ${col}">${sign}${c.deltaGb.toFixed(1)} GiB</span>`;
+        } else {
+          const win = c.mult >= 1;
+          const col = win ? 'text-cyan-400' : 'text-amber-400';
+          const suffix = c.isTtft ? ' lower latency' : '';
+          badge = `<span class="text-xl font-extrabold num ${col}">${c.mult.toFixed(2)}&times;<span class="text-xs font-normal text-[var(--muted-foreground)]">${suffix}</span></span>`;
+        }
+        return `
+          <div class="card-hover rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">${c.title}</div>
+            <div>${badge}</div>
+            <div class="space-y-1 pt-1 border-t border-[var(--border)] text-xs">
+              <div class="flex justify-between gap-2">
+                <span class="flex items-center gap-1.5 truncate font-semibold" style="color:${a.color}">${renderBrandLogo(a, 'w-3.5 h-3.5')}<span class="truncate">${a.name}</span></span>
+                <span class="num font-semibold shrink-0">${c.aVal}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="flex items-center gap-1.5 truncate text-[var(--muted-foreground)]">${renderBrandLogo(b, 'w-3.5 h-3.5')}<span class="truncate">${b.name}</span></span>
+                <span class="num text-[var(--muted-foreground)] shrink-0">${c.bVal}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFilters() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === activeFilter;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.className = `filter-btn shrink-0 rounded-xl md:rounded-lg border px-3 min-h-[40px] md:min-h-0 md:py-1.5 text-xs font-semibold transition cursor-pointer ${
+          active
+            ? 'border-cyan-500 bg-cyan-500/15 text-cyan-400'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+    }
+
+    function renderMatrix() {
+      let rows = [...ALL_MODELS];
+      if (activeFilter === 'local') rows = [...LOCAL_ENGINES];
+      if (activeFilter === 'cloud') rows = [...CLOUD_MODELS];
+      if (activeFilter === 'measured') rows = LOCAL_ENGINES.filter(e => e.measuredOnGrid);
+      if (activeFilter === 'uncensored') rows = LOCAL_ENGINES.filter(e => e.uncensored);
+
+      rows.sort((a, b) => (a[sortKey] - b[sortKey]) * sortDir);
+
+      document.getElementById('matrixBody').innerHTML = rows.map(e => {
+        const selected = !e.isCloud && e.id === selectedId;
+        const isApex = e.id === 'basalt';
+        const hostBadge = e.isCloud
+          ? `<span class="rounded px-2 py-0.5 bg-amber-500/15 text-amber-400 font-medium">☁️ ${e.provider}</span>`
+          : `<span class="rounded px-2 py-0.5 ${e.nativeWindows ? 'bg-emerald-500/10 text-emerald-400' : 'bg-violet-500/15 text-violet-400'} font-medium">${e.nativeWindows ? 'Local Win' : 'Local Linux'}</span>`;
+        const vramCell = e.isCloud
+          ? `<span class="text-amber-400 font-medium">${e.costLabel}</span>`
+          : `<span class="${e.vramGb > 30 ? 'text-rose-400 font-semibold' : 'text-emerald-400 font-semibold'}">${e.vramGb.toFixed(1)} GiB</span>`;
+        return `
+          <tr onclick="selectEngine('${e.id}')" class="cursor-pointer transition ${selected ? 'bg-cyan-500/10' : 'hover:bg-[var(--background)]'}">
+            <td class="py-3 px-3.5 font-bold whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                ${renderBrandLogo(e, 'w-4 h-4')}
+                <span>${e.name}</span>
+                ${isApex ? '<span class="rounded bg-cyan-500/20 text-cyan-400 px-1.5 py-0.5 text-xs font-bold">APEX</span>' : ''}
+              </div>
+            </td>
+            <td class="py-3 px-3 text-[var(--muted-foreground)]">${e.model}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${hostBadge}</td>
+            <td class="py-3 px-3 num font-semibold whitespace-nowrap" style="color:${isApex ? '#22d3ee' : 'inherit'}">${e.codeRange}</td>
+            <td class="py-3 px-3 num font-semibold whitespace-nowrap">${e.jsonRange}</td>
+            <td class="py-3 px-3 num font-semibold whitespace-nowrap">${e.batchRange}</td>
+            <td class="py-3 px-3 num whitespace-nowrap ${e.ttftSec <= 0.2 ? 'text-emerald-400 font-semibold' : 'text-[var(--muted-foreground)]'}">${e.ttftSec.toFixed(2)}s</td>
+            <td class="py-3 px-3 num whitespace-nowrap">${vramCell}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const mobContainer = document.getElementById('matrixMobileCards');
+      if (mobContainer) {
+        mobContainer.innerHTML = rows.map(e => {
+          const isApex = e.id === 'basalt';
+          const hostPill = e.isCloud
+            ? `<span class="rounded px-2 py-0.5 bg-amber-500/15 text-amber-400 text-[10px] font-semibold shrink-0">☁️ ${e.provider.replace(' Cloud', '')}</span>`
+            : `<span class="rounded px-2 py-0.5 bg-cyan-500/15 text-cyan-400 text-[10px] font-semibold shrink-0">${e.nativeWindows ? '5090 Win' : '5090 Linux'}</span>`;
+          const vramText = e.isCloud ? e.costLabel : `${e.vramGb.toFixed(1)} GiB`;
+          return `
+            <div onclick="selectEngine('${e.id}')" class="rounded-xl border ${isApex ? 'border-cyan-500/60 bg-cyan-500/5' : 'border-[var(--border)] bg-[var(--background)]'} p-3 space-y-2.5 cursor-pointer">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    ${renderBrandLogo(e, 'w-4 h-4')}
+                    <span class="text-sm font-bold truncate">${e.name}</span>
+                    ${isApex ? '<span class="rounded bg-cyan-500/20 text-cyan-400 px-1.5 py-0.5 text-[10px] font-bold shrink-0">APEX</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">${e.model}</div>
+                </div>
+                ${hostPill}
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)] text-xs num">
+                <div>
+                  <div class="text-[10px] text-[var(--muted-foreground)]">Code Decode</div>
+                  <div class="font-bold" style="color:${e.color}">${Math.round(e.codeTps).toLocaleString()} tok/s</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-[var(--muted-foreground)]">JSON Peak</div>
+                  <div class="font-bold">${Math.round(e.jsonTps).toLocaleString()} tok/s</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-[var(--muted-foreground)]">4-Slot / Batch</div>
+                  <div class="font-semibold">${Math.round(e.batchTps).toLocaleString()} tok/s</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-[var(--muted-foreground)]">TTFT &middot; ${e.isCloud ? 'Tier' : 'VRAM'}</div>
+                  <div class="font-semibold"><span class="${e.ttftSec <= 0.2 ? 'text-emerald-400' : ''}">${e.ttftSec.toFixed(2)}s</span> &middot; <span class="text-[var(--muted-foreground)]">${vramText}</span></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    document.getElementById('mobileSort')?.addEventListener('change', ev => {
+      const [key, dir] = ev.target.value.split(':');
+      sortKey = key;
+      sortDir = Number(dir);
+      renderMatrix();
+    });
+
+    document.querySelectorAll('[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) { sortDir *= -1; }
+        else { sortKey = key; sortDir = (key === 'vramGb' || key === 'ttftSec') ? 1 : -1; }
+        renderMatrix();
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        renderFilters();
+        renderMatrix();
+      });
+    });
+
+    const EFFORTS = [
+      { id: 'none',   label: 'No Think', ttft: 0.53, answerAt: 0.53,  wall: 3.44,  think: 0,    answer: 2090, tps: 718, color: '#22d3ee', use: 'Fast interactive chat, edits, JSON extraction' },
+      { id: 'low',    label: 'Low',      ttft: 0.22, answerAt: 6.20,  wall: 9.35,  think: 3546, answer: 2434, tps: 655, color: '#34d399', use: 'Light reasoning, routine coding' },
+      { id: 'medium', label: 'Medium',   ttft: 0.03, answerAt: 8.72,  wall: 12.65, think: 4845, answer: 2957, tps: 618, color: '#fbbf24', use: 'Balanced; nearly identical to High in this test' },
+      { id: 'high',   label: 'High',     ttft: 0.21, answerAt: 9.56,  wall: 12.68, think: 5415, answer: 2535, tps: 637, color: '#fb923c', use: 'Hard debugging, multi-step planning' },
+      { id: 'xhigh',  label: 'Extra',    ttft: 0.14, answerAt: 10.48, wall: 13.76, think: 6114, answer: 2530, tps: 634, color: '#f43f5e', use: 'Deepest reasoning; longest wait before answer' }
+    ];
+    let effortSel = 'none';
+
+    function renderEffort() {
+      const maxWall = Math.max(...EFFORTS.map(e => e.wall));
+      const sel = EFFORTS.find(e => e.id === effortSel);
+      document.getElementById('effortTabs').innerHTML = EFFORTS.map(e => `
+        <button role="tab" aria-selected="${e.id === effortSel}" data-effort="${e.id}" class="rounded-lg px-2 sm:px-3 min-h-[40px] md:min-h-0 md:py-1.5 text-xs font-semibold transition cursor-pointer ${e.id === effortSel ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${e.label}</button>
+      `).join('');
+      const stat = (k, v, c) => `<div><div class="text-[11px] text-[var(--muted-foreground)]">${k}</div><div class="text-base font-bold" style="color:${c || 'inherit'}">${v}</div></div>`;
+      document.getElementById('effortDetail').innerHTML =
+        stat('Time to 1st answer', sel.answerAt.toFixed(2) + ' s', sel.color) +
+        stat('Total time', sel.wall.toFixed(1) + ' s') +
+        stat('Thinking tokens', sel.think.toLocaleString()) +
+        stat('Answer tokens', sel.answer.toLocaleString()) +
+        stat('Decode speed', sel.tps + ' tok/s', '#22d3ee') +
+        `<div class="col-span-2 lg:col-span-5 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">Best for: <b class="text-[var(--foreground)]">${sel.use}</b></div>`;
+      document.getElementById('effortBars').innerHTML = EFFORTS.map(e => {
+        const thinkPct = (e.answerAt / maxWall) * 100;
+        const ansPct = ((e.wall - e.answerAt) / maxWall) * 100;
+        return `
+          <div class="space-y-1 ${e.id === effortSel ? '' : 'opacity-70'}">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold" style="color:${e.color}">${e.label}</span>
+              <span class="num text-[var(--muted-foreground)]">${e.tps} tok/s &middot; ${e.wall.toFixed(1)} s total</span>
+            </div>
+            <div class="flex h-4 w-full rounded-full overflow-hidden border border-[var(--border)] bg-[var(--background)]" role="img" aria-label="${e.label}: ${e.answerAt.toFixed(1)} seconds thinking, ${(e.wall - e.answerAt).toFixed(1)} seconds answering">
+              <div class="h-full bar-fill" style="width:${thinkPct}%; background:${e.color}; opacity:.45" title="Thinking / wait: ${e.answerAt.toFixed(2)}s"></div>
+              <div class="h-full bar-fill" style="width:${ansPct}%; background:${e.color}" title="Answer streaming: ${(e.wall - e.answerAt).toFixed(2)}s"></div>
+            </div>
+          </div>`;
+      }).join('') + `<div class="flex items-center gap-4 text-[11px] text-[var(--muted-foreground)] pt-1"><span class="inline-flex items-center gap-1.5"><i class="inline-block w-3 h-2 rounded-sm bg-slate-400/50"></i>Thinking (wait)</span><span class="inline-flex items-center gap-1.5"><i class="inline-block w-3 h-2 rounded-sm bg-slate-300"></i>Answer streaming</span></div>`;
+    }
+    document.getElementById('effortTabs').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-effort]');
+      if (b) { effortSel = b.dataset.effort; renderEffort(); }
+    });
+
+    renderEffort();
+    renderTimeline();
+    renderCloudToggle();
+    renderRaceModeButtons();
+    renderRaceStatic();
+    renderCloudCards();
+    initVersus();
+    renderFilters();
+    renderMatrix();
+  </script>
+</body>
+</html>

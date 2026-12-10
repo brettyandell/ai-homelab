@@ -1,0 +1,228 @@
+{
+ "_meta": {
+  "date": "2026-12-10",
+  "engine": "Basalt v0.7.2 (TRON), qwen4-35b-a3b-abliterated NVFP4, RTX 5090, http://127.0.0.1:18766/v1",
+  "note": "Top-level none/low/medium/high/xhigh keys = 4K-cap pass (thinking levels truncated at 3000 reasoning tokens). effort_16k_cap = clean rerun with 16K cap. parallel_4slot = 4-slot aggregate throughput tests.",
+  "prompt": "LRU cache with TTL coding task, temp 0.6, streaming"
+ },
+ "none": [
+  {
+   "effort": "none",
+   "ttft": 0.03928959999757353,
+   "first_answer": 0.03929059999791207,
+   "wall": 3.216424399994139,
+   "comp": 2169,
+   "reasoning_tokens": 0,
+   "reason_chunks": 0,
+   "content_chunks": 2168,
+   "tps": 682.6905802052669
+  },
+  {
+   "effort": "none",
+   "ttft": 0.022591200002352707,
+   "first_answer": 0.022592000001168344,
+   "wall": 3.2064085000019986,
+   "comp": 2226,
+   "reasoning_tokens": 0,
+   "reason_chunks": 0,
+   "content_chunks": 2225,
+   "tps": 699.1607213140803
+  }
+ ],
+ "low": [
+  {
+   "effort": "low",
+   "ttft": 0.06635229999665171,
+   "first_answer": 0.13624290000007022,
+   "wall": 2.2041057999958866,
+   "comp": 1522,
+   "reasoning_tokens": 32,
+   "reason_chunks": 31,
+   "content_chunks": 1489,
+   "tps": 711.962347389699
+  },
+  {
+   "effort": "low",
+   "ttft": 0.2374651999998605,
+   "first_answer": 4.729695699999866,
+   "wall": 6.423960500003886,
+   "comp": 4000,
+   "reasoning_tokens": 2655,
+   "reason_chunks": 2654,
+   "content_chunks": 1345,
+   "tps": 646.5696336983231
+  }
+ ],
+ "medium": [
+  {
+   "effort": "medium",
+   "ttft": 0.07586209999863058,
+   "first_answer": 5.623034900003404,
+   "wall": 6.997037300003285,
+   "comp": 4000,
+   "reasoning_tokens": 3000,
+   "reason_chunks": 2999,
+   "content_chunks": 1000,
+   "tps": 577.9365330901188
+  },
+  {
+   "effort": "medium",
+   "ttft": 0.012616700005310122,
+   "first_answer": 5.522713800004567,
+   "wall": 7.1098897000047145,
+   "comp": 4000,
+   "reasoning_tokens": 3000,
+   "reason_chunks": 2999,
+   "content_chunks": 1000,
+   "tps": 563.5967504702631
+  }
+ ],
+ "high": [
+  {
+   "effort": "high",
+   "ttft": 0.038180100003955886,
+   "first_answer": 5.42060450000281,
+   "wall": 6.664151000004495,
+   "comp": 4000,
+   "reasoning_tokens": 3000,
+   "reason_chunks": 2999,
+   "content_chunks": 1000,
+   "tps": 603.6851142825989
+  },
+  {
+   "effort": "high",
+   "ttft": 0.20487659999344032,
+   "first_answer": 5.901094900000317,
+   "wall": 7.352318899997044,
+   "comp": 4000,
+   "reasoning_tokens": 3000,
+   "reason_chunks": 2999,
+   "content_chunks": 1000,
+   "tps": 559.6407542874439
+  }
+ ],
+ "xhigh": [
+  {
+   "effort": "xhigh",
+   "ttft": 0.1830342000030214,
+   "first_answer": 5.222426700005599,
+   "wall": 6.553110200002266,
+   "comp": 4000,
+   "reasoning_tokens": 3000,
+   "reason_chunks": 2999,
+   "content_chunks": 1000,
+   "tps": 627.9359932284127
+  },
+  {
+   "effort": "xhigh",
+   "ttft": 0.13220559999899706,
+   "first_answer": 5.446761300001526,
+   "wall": 6.822795400003088,
+   "comp": 4000,
+   "reasoning_tokens": 3000,
+   "reason_chunks": 2999,
+   "content_chunks": 1000,
+   "tps": 597.8546166434467
+  }
+ ],
+ "effort_16k_cap": [
+  {
+   "effort": "none",
+   "ttft": 0.53,
+   "answer_at": 0.53,
+   "wall": 3.44,
+   "thinking_tokens": 0,
+   "answer_tokens": 2090,
+   "tps": 718
+  },
+  {
+   "effort": "low",
+   "ttft": 0.22,
+   "answer_at": 6.2,
+   "wall": 9.35,
+   "thinking_tokens": 3546,
+   "answer_tokens": 2434,
+   "tps": 655
+  },
+  {
+   "effort": "medium",
+   "ttft": 0.03,
+   "answer_at": 8.72,
+   "wall": 12.65,
+   "thinking_tokens": 4845,
+   "answer_tokens": 2957,
+   "tps": 618
+  },
+  {
+   "effort": "high",
+   "ttft": 0.21,
+   "answer_at": 9.56,
+   "wall": 12.68,
+   "thinking_tokens": 5415,
+   "answer_tokens": 2535,
+   "tps": 637
+  },
+  {
+   "effort": "xhigh",
+   "ttft": 0.14,
+   "answer_at": 10.48,
+   "wall": 13.76,
+   "thinking_tokens": 6114,
+   "answer_tokens": 2530,
+   "tps": 634
+  }
+ ],
+ "parallel_4slot": {
+  "naive_cold_4way": {
+   "concurrency": 4,
+   "prewarm": false,
+   "total_tokens": 2048,
+   "wall_sec": 14.84,
+   "aggregate_tps": 138.0,
+   "per_slot_tps": [
+    276.4,
+    244.6,
+    129.7,
+    124.5
+   ],
+   "ttft_range_sec": [
+    10.27,
+    12.74
+   ],
+   "note": "4 concurrent cold requests, no prefix pre-warm; prefills serialize and TTFT balloons"
+  },
+  "tron_batch_map_json": {
+   "concurrency": 4,
+   "prewarm": true,
+   "prewarm_sec": 0.078,
+   "scheduling": "LPT",
+   "effort": "none",
+   "json_only": true,
+   "temperature": 0.3,
+   "prompt_tokens": 854,
+   "completion_tokens": 21506,
+   "wall_sec": 20.805,
+   "aggregate_tps": 1033.7,
+   "all_items_valid_json": true,
+   "note": "4 structured-JSON engineering tasks; all finish_reason=stop; measured while orchestrator chat occupied 1 slot"
+  },
+  "tron_batch_map_freeform": {
+   "concurrency": 4,
+   "prewarm": true,
+   "prewarm_sec": 0.331,
+   "scheduling": "LPT",
+   "effort": "none",
+   "json_only": false,
+   "temperature": 0.3,
+   "prompt_tokens": 682,
+   "completion_tokens": 57626,
+   "wall_sec": 47.949,
+   "aggregate_tps": 1201.8,
+   "note": "Same tasks, free-form output; slightly faster per-token than grammar-constrained JSON"
+  },
+  "historical_reference": {
+   "json_peak_single_slot_tps": 1001.9,
+   "batch_peak_tps": 1354
+  }
+ }
+}
